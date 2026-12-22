@@ -1,0 +1,21 @@
+{
+  "name": "touchcode",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Does a touch code still work when the hand changes speed?",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "test": "vitest run",
+    "experiment": "node src/experiment.ts"
+  },
+  "devDependencies": {
+    "@fontsource-variable/familjen-grotesk": "^5.3.1",
+    "@fontsource/atkinson-hyperlegible-next": "^5.3.1",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}
