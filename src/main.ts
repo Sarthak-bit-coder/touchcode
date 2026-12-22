@@ -9,6 +9,8 @@ import { height, makeTexture, TEXTURES, type Texture } from './sim/textures.ts';
 
 const SLOW = 8; // the page runs this many times slower than real touch
 const MAX_SPEED = 200; // mm/s
+const TURN = 0.012; // simulated seconds to change direction, about 0.1 s on screen
+const MORPH = 0.35; // seconds for one surface to become the next
 const COLORS = { SA1: '#0060a8', RA: '#b84300', PC: '#00705a' };
 const INK = '#16191d', PAPER = '#f7f8f6', YELLOW = '#ffc61a';
 
@@ -24,32 +26,37 @@ const trains: Train[] = finger.map(() => ({ t: [], x: [] }));
 const skin: { t: number; s: number }[] = [];
 let kind = 0, force = 1, steadySpeed = 80;
 let texture: Texture;
-let steady = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+let before: Texture | undefined; // the surface being replaced, while it changes shape
+let morph = 1; // 0 = still the old surface, 1 = fully the new one
+let tipY: number | undefined; // drawn height of the fingertip, px
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+let steady = !calm.matches;
 let heading = 1; // steady scan direction
 let time = 0, travel = 0; // simulated seconds, and mm moved in total
 let at = 8, target = 8; // finger position and where the hand wants it, mm
-let speed = 0;
+let velocity = 0; // mm/s, negative when moving left
 let audio: AudioContext | undefined;
 
 const span = () => (stage.clientWidth < 600 ? 20 : 40); // mm of surface on screen
 
 // ---- Simulation ----
-/** Run the same neurons as the experiment for `seconds` of simulated time. */
-function advance(seconds: number, sound = true) {
-  const from = at;
+/** Run the same neurons as the experiment for `steps` steps of DT. */
+function advance(steps: number, sound = true) {
+  const from = at, seconds = steps * DT;
   if (steady) {
-    at += heading * steadySpeed * seconds;
-    const edge = span() * 0.08;
-    if (at > span() - edge) { at = span() - edge; heading = -1; }
-    if (at < edge) { at = edge; heading = 1; }
+    // Slow down and turn near each end, as a hand does, instead of bouncing.
+    const edge = span() * 0.08 + steadySpeed * TURN;
+    if (at > span() - edge) heading = -1;
+    if (at < edge) heading = 1;
+    velocity += (heading * steadySpeed - velocity) * (1 - Math.exp(-seconds / TURN));
+    at = Math.max(0, Math.min(span(), at + velocity * seconds));
     target = at;
   } else {
     // The finger follows the hand, but never faster than MAX_SPEED.
     const most = MAX_SPEED * seconds;
-    at += Math.max(-most, Math.min(most, (target - at) * Math.min(1, seconds * 80)));
+    at += Math.max(-most, Math.min(most, (target - at) * (1 - Math.exp(-seconds * 80))));
+    velocity = (at - from) / seconds;
   }
-  speed = Math.abs(at - from) / seconds;
-  const steps = Math.max(1, Math.round(seconds / DT));
   for (let i = 1; i <= steps; i++) {
     time += DT;
     travel += Math.abs(at - from) / steps;
@@ -97,17 +104,24 @@ function begin(canvas: HTMLCanvasElement) {
   return { g, w, h };
 }
 
-function drawStage() {
+function drawStage(real: number) {
   const { g, w, h } = begin(stage);
   const scale = w / span(), top = h * 0.7;
-  const surface = (px: number) => top - 9 * height(texture, px / scale);
+  morph = Math.min(1, morph + real / MORPH);
+  const blend = 1 - (1 - morph) ** 4; // quick start, soft landing
+  const surface = (px: number) => {
+    const h = height(texture, px / scale);
+    return top - 9 * (before && morph < 1 ? h * blend + height(before, px / scale) * (1 - blend) : h);
+  };
   const x = at * scale;
   const half = Math.min(58, w * 0.13);
 
-  // The finger rests on the highest point beneath it, and sinks as you press.
+  // A round tip rolls over bumps: each one lifts it less the further it is from the center.
   let y = Infinity;
-  for (let px = x - half * 0.5; px <= x + half * 0.5; px += 2) y = Math.min(y, surface(px));
-  y += force * 7;
+  for (let d = -half; d <= half; d += 2) y = Math.min(y, surface(x + d) + (0.2 * d * d) / half + half * (d / half) ** 8);
+  y += force * 7; // pressing harder sinks the skin
+  tipY = tipY === undefined ? y : tipY + (y - tipY) * (1 - Math.exp(-real / 0.065)); // soft skin smooths the ride
+  y = tipY;
   g.fillStyle = YELLOW;
   g.strokeStyle = INK;
   g.lineWidth = 3;
@@ -120,14 +134,18 @@ function drawStage() {
   g.fill();
   g.stroke();
 
-  // One dot per neuron, filled at the moment it fires.
+  // One dot per neuron: lights up when it fires, then fades, so fast firing glows instead of strobing.
   finger.forEach((n, j) => {
     const row = Math.floor(j / PER_TYPE), col = j % PER_TYPE;
     const age = time - (trains[j].t.at(-1) ?? -1);
     g.beginPath();
     g.arc(x + ((col - 3.5) / 3.5) * half * 0.62, y - half * (0.62 + row * 0.36), 4.5, 0, 7);
-    g.fillStyle = age < 0.003 ? COLORS[n.type] : PAPER;
+    g.fillStyle = PAPER;
     g.fill();
+    g.globalAlpha = Math.exp(-age / 0.012);
+    g.fillStyle = COLORS[n.type];
+    g.fill();
+    g.globalAlpha = 1;
     g.lineWidth = 1.5;
     g.strokeStyle = COLORS[n.type];
     g.stroke();
@@ -169,7 +187,7 @@ function drawRaster() {
 
 // ---- AI guess ----
 function showGuess() {
-  $('state').textContent = speed < 3 ? 'Still' : `${Math.round(speed)} mm/s`;
+  $('state').textContent = Math.abs(velocity) < 3 ? 'Still' : `${Math.round(Math.abs(velocity))} mm/s`;
   stage.setAttribute('aria-valuemax', String(span()));
   stage.setAttribute('aria-valuenow', at.toFixed(0));
   const oldest = Math.min(...trains.map((t) => t.x[0] ?? travel));
@@ -179,8 +197,12 @@ function showGuess() {
   }
   const probs = predict(model, features(trains, 'corrected'));
   const top = probs.map((p, i) => ({ p, i })).sort((a, b) => b.p - a.p).slice(0, 3);
-  $('guess').innerHTML = top.map(({ p, i }) =>
-    `<li><span>${TEXTURES[i].name}</span><span>${Math.round(p * 100)}%</span><i style="--p:${p * 100}%"></i></li>`).join('');
+  top.forEach(({ p, i }, row) => { // the rows stay put, so the bars can glide to their new length
+    const [name, percent, bar] = $('guess').children[row].children as unknown as HTMLElement[];
+    name.textContent = TEXTURES[i].name;
+    percent.textContent = `${Math.round(p * 100)}%`;
+    bar.style.setProperty('--p', String(p));
+  });
   const name = TEXTURES[kind].name.toLowerCase();
   $('verdict').textContent = top[0].i === kind ? `Right. The finger is on ${name}.` : `Not this time. The finger is on ${name}.`;
 }
@@ -189,15 +211,19 @@ function showGuess() {
 /** Feel half a second of the new surface at once, so spikes and guess never mix two textures. */
 function feel() {
   for (const train of trains) { train.t.length = 0; train.x.length = 0; }
-  const wasSteady = steady;
+  const now = { steady, at, heading, target, velocity };
   steady = true;
-  for (let i = 0; i < 100; i++) advance(WINDOW / 80, false);
-  steady = wasSteady;
+  velocity = heading * steadySpeed;
+  for (let i = 0; i < 100; i++) advance(WINDOW / DT / 100, false);
+  ({ steady, at, heading, target, velocity } = now); // the finger on screen has not moved
   showGuess();
 }
 
 function setTexture(next: number) {
   kind = next;
+  before = texture;
+  morph = calm.matches ? 1 : 0;
+  if (calm.matches) tipY = undefined; // land at once, no settling
   texture = makeTexture(kind, makeRng(90_000_000 + kind)); // a surface the network never trained on
   textureInput.value = String(kind);
   raster.setAttribute('aria-label', `Live skin vibration and spikes from 8 SA1, 8 RA and 8 PC model neurons touching ${TEXTURES[kind].name.toLowerCase()}.`);
@@ -257,13 +283,20 @@ addEventListener('hashchange', load);
 
 // ---- Run ----
 load();
-let last = performance.now(), sinceGuess = 0;
+let last = performance.now(), sinceGuess = 0, owed = 0;
 function frame(now: number) {
-  const real = Math.min(0.05, (now - last) / 1000); // after a hidden tab, carry on instead of catching up
+  const real = Math.max(0, Math.min(0.05, (now - last) / 1000)); // after a hidden tab, carry on instead of catching up
   last = now;
-  if (real > 0) advance(real / SLOW);
+  // Only whole steps run. The remainder waits for the next frame, so speed is right at any refresh rate.
+  owed += real / SLOW / DT;
+  const steps = Math.floor(owed);
+  owed -= steps;
   at = Math.min(at, span()); // the strip gets shorter if the window narrows
-  drawStage();
+  // With reduced motion, nothing scrolls until the visitor moves the finger.
+  const resting = calm.matches && !steady && Math.abs(target - at) < 0.05;
+  if (steps > 0 && !resting) advance(steps);
+  if (resting) velocity = 0;
+  drawStage(real);
   drawRaster();
   sinceGuess += real;
   if (sinceGuess > 0.3) {
