@@ -1,5 +1,5 @@
-import { $, begin, calm, drawFinger, drawRaster, onResize, percent, restOn } from '../canvas.ts';
-import { edge, paint } from '../material.ts';
+import { $, begin, calm, drawBlock, drawFinger, drawRaster, makeRide, onResize, percent } from '../canvas.ts';
+import { edge, paint, sink } from '../material.ts';
 import model from '../model.json';
 import { predict } from '../nn/network.ts';
 import { makeRng } from '../sim/random.ts';
@@ -14,7 +14,7 @@ const ORDER = [1, 6, 4, 0, 2, 5, 3, 7]; // texture order, so neighbors look diff
 /** The three pictures on the home page: a finger, its spikes and the AI's answer, all from the real model. */
 export function initHome() {
   const finger = $<HTMLCanvasElement>('homeFinger'), spikes = $<HTMLCanvasElement>('homeSpikes'), pause = $('homePause');
-  let lift: number | undefined; // drawn height of the fingertip, px
+  const ride = makeRide();
   let turn = 0, time = WINDOW, last = 0, playing = !calm.matches, visible = false, running = false;
   const touch = () => {
     const kind = ORDER[turn % ORDER.length], id = 70_000_000 + kind; // a surface the network never trained on
@@ -27,7 +27,7 @@ export function initHome() {
   let now = touch();
   let block: { canvas: HTMLCanvasElement; of: typeof now; width: number } | undefined;
 
-  function draw() {
+  function draw(real = 0) {
     const t = Math.min(time, WINDOW);
     const { g, w, h } = begin(finger);
     const scale = w / 11; // 11 mm of surface in view
@@ -35,10 +35,10 @@ export function initHome() {
     if (block?.of !== now || block.width !== w) {
       block = { canvas: paint(now.kind, now.texture, w + TRAIN_SPEED * WINDOW * scale, h, scale, top, 56, left), of: now, width: w };
     }
-    g.drawImage(block.canvas, -TRAIN_SPEED * t * scale, 0, w + TRAIN_SPEED * WINDOW * scale, h);
-    const y = restOn((px) => edge(now.texture, top, TRAIN_SPEED * t + (px - w / 2) / scale), w / 2);
-    lift = lift === undefined || calm.matches ? y : lift + (y - lift) * 0.12; // soft skin smooths the ride
-    drawFinger(g, w / 2, lift + 7, now.trains, t);
+    const dent = sink(now.kind, 1);
+    drawBlock(g, block.canvas, -TRAIN_SPEED * t * scale, w + TRAIN_SPEED * WINDOW * scale, h, w / 2, dent);
+    const { y, lean } = ride((px) => edge(now.texture, top, TRAIN_SPEED * t + (px - w / 2) / scale), w / 2, real);
+    drawFinger(g, w / 2, y + dent + 5, now.trains, t, lean);
     drawRaster(spikes, now.trains.map((train) => ({ ...train, t: train.t.filter((s) => s <= t) })), WINDOW);
     const done = time >= WINDOW;
     $('homeAnswer').textContent = done ? TEXTURES[now.guess].name : 'Reading';
@@ -50,10 +50,11 @@ export function initHome() {
   function frame(at: number) {
     running = playing && visible;
     if (!running) return;
-    time += Math.min(0.05, (at - last) / 1000) / SLOW;
+    const real = Math.min(0.05, (at - last) / 1000);
+    time += real / SLOW;
     last = at;
     if (time > WINDOW + HOLD) { turn++; now = touch(); time = 0; }
-    draw();
+    draw(real);
     requestAnimationFrame(frame);
   }
   const start = () => {
@@ -64,8 +65,8 @@ export function initHome() {
     requestAnimationFrame(frame);
   };
   pause.onclick = () => { playing = !playing; start(); };
-  onResize(finger, draw);
-  onResize(spikes, draw);
+  onResize(finger, () => draw());
+  onResize(spikes, () => draw());
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; start(); }).observe(finger);
   start();
 }

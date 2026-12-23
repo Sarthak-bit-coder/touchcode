@@ -63,7 +63,7 @@ The "Use it with a real sensor" section of the page reads a CSV file with the co
 
 ## The pictures
 
-The robot fingertip is modeled in `cad/fingertip.py` with build123d and turned into `src/finger.webp` by `cad/render.mjs`. It is our own design, not a copy of a real hand. The materials are painted from the same formulas the neurons feel (`src/material.ts`). Only the front edge is what the finger feels. The colors and everything behind the edge are decoration.
+The robot fingertip is modeled in `cad/fingertip.py` with build123d and turned into `src/finger.webp` by `cad/render.mjs`. It is our own design, not a copy of a real hand. The materials are painted from the same formulas the neurons feel (`src/material.ts`). Only the front edge is what the finger feels. The colors and everything behind the edge are decoration. The finger rides up and down on that edge. Corduroy, denim, knit and paper are also drawn sinking under it, but the neurons do not feel the sinking.
 
 `public/ability_hand_recorder.py` makes such a file from a [PSYONIC Ability Hand](https://github.com/psyonicinc/ability-hand-api), using PSYONIC's MIT-licensed library. It sends only read-only requests, never a movement command. It was tested against a fake hand in software, **never on a real one**, and must not be used on a hand someone is wearing. The steps are at the top of the file.
 

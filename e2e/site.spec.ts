@@ -214,3 +214,26 @@ test('Feel it buzzes and hums while the finger moves, and stops when it leaves t
   await page.waitForTimeout(700);
   expect((await buzzes()).length).toBe(quiet);
 });
+
+test('the finger rides up and down on bumps and stays level on paper', async ({ page }) => {
+  /** Px between the highest and lowest place of the yellow tip while it crosses the surface. */
+  const ride = async (id: string) => {
+    await page.goto(`/#${id}-80-100`);
+    await page.reload(); // the same page with another # does not load again
+    await page.locator('#stage').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(900); // scrolling, then the first landing
+    return page.locator('#stage').evaluate(async (c: HTMLCanvasElement) => {
+      const lows: number[] = [];
+      for (const end = performance.now() + 2000; performance.now() < end;) {
+        await new Promise(requestAnimationFrame);
+        const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+        let i = d.length - 4;
+        while (i > 0 && !(d[i] > 200 && d[i + 1] > 150 && d[i + 2] < 60)) i -= 4;
+        lows.push(Math.floor(i / 4 / c.width));
+      }
+      return Math.max(...lows) - Math.min(...lows);
+    });
+  };
+  expect(await ride('corduroy')).toBeGreaterThan(10);
+  expect(await ride('paper')).toBeLessThan(6);
+});

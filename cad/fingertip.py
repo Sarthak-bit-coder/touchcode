@@ -9,7 +9,7 @@ R = 8  # drawn 56 px wide on the page, so 7 px per mm
 
 
 def rest(r):
-    """Same outline as restOn() in src/canvas.ts, so the drawn finger touches the surface where the model does."""
+    """A round pad with a flat middle. src/canvas.ts keeps the point under its center on the surface."""
     return 0.2 * r * r / R + R * (r / R) ** 8
 
 

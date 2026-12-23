@@ -1,8 +1,8 @@
 import './style.css';
 import { click, isOn, setSound } from './audio.ts';
-import { $, begin, calm, drawFinger, drawRaster, restOn } from './canvas.ts';
+import { $, begin, calm, drawBlock, drawFinger, drawRaster, makeRide } from './canvas.ts';
 import { feelSurface, isFeeling, quiet, setFeeling } from './feel.ts';
-import { BUMP, edge, paint } from './material.ts';
+import { BUMP, edge, paint, sink } from './material.ts';
 import model from './model.json';
 import { predict } from './nn/network.ts';
 import { initDraw } from './sections/draw.ts';
@@ -37,7 +37,8 @@ let texture: Texture;
 let block: { canvas: HTMLCanvasElement; of: Texture; size: string } | undefined; // the painted surface
 let before: HTMLCanvasElement | undefined; // the surface being replaced, while it fades
 let fade = 1; // 0 = still the old surface, 1 = fully the new one
-let tipY: number | undefined; // drawn height of the fingertip, px
+let dent = 0; // px the surface sinks under the finger
+const ride = makeRide();
 let steady = !calm.matches;
 let heading = 1; // steady scan direction
 let time = 0, travel = 0; // simulated seconds, and mm moved in total
@@ -99,17 +100,15 @@ function drawStage(real: number) {
   fade = Math.min(1, fade + real / FADE);
   if (before && fade < 1) g.drawImage(before, 0, 0, w, h);
   g.globalAlpha = fade;
-  g.drawImage(block.canvas, 0, 0, w, h);
+  dent += (sink(kind, force) - dent) * (calm.matches ? 1 : 1 - Math.exp(-real / 0.1));
+  drawBlock(g, block.canvas, 0, w, h, at * scale, dent);
   g.globalAlpha = 1;
-  const x = at * scale;
 
-  let y = restOn((px) => edge(texture, top, px / scale), x);
-  y += force * 7; // pressing harder sinks the skin
-  tipY = tipY === undefined ? y : tipY + (y - tipY) * (1 - Math.exp(-real / 0.065)); // soft skin smooths the ride
-  y = tipY;
+  const x = at * scale, { y: rest, lean } = ride((px) => edge(texture, top, px / scale), x, real);
+  let y = rest + dent + force * 5; // pressing harder squashes the rubber
   // While feeling, the finger also shakes with the skin, drawn at the size of the bumps.
   if (isFeeling() && !calm.matches && Math.abs(velocity) > 3) y -= (skin.at(-1)?.s ?? 0) * BUMP * 0.3;
-  drawFinger(g, x, y, trains, time);
+  drawFinger(g, x, y, trains, time, lean);
 }
 
 // ---- AI guess ----
@@ -148,7 +147,6 @@ function feel() {
 
 function setTexture(next: number) {
   kind = next;
-  if (calm.matches) tipY = undefined; // land at once, no settling
   texture = makeTexture(kind, makeRng(90_000_000 + kind)); // a surface the network never trained on
   textures.querySelectorAll('input')[kind].checked = true;
   raster.setAttribute('aria-label', `Live skin vibration and spikes from 8 SA1, 8 RA and 8 PC model neurons touching ${TEXTURES[kind].name.toLowerCase()}.`);

@@ -69,15 +69,36 @@ export function drawRaster(canvas: HTMLCanvasElement, trains: Train[], now: numb
 const MM = 7; // px on the page for each mm of the finger model in cad/fingertip.py
 const HALF = 8 * MM; // half the finger's width
 
-/** Where a round fingertip rests: bumps lift it less the further they are from its center. */
-export function restOn(surface: (px: number) => number, x: number, half = HALF) {
-  let y = Infinity;
-  for (let d = -half; d <= half; d += 2) y = Math.min(y, surface(x + d) + (0.2 * d * d) / half + half * (d / half) ** 8);
-  return y;
+/**
+ * Carries the finger over a surface: up on a bump, down in a valley, leaning with the slope.
+ * It follows the one point under the middle of the tip, which is what the neurons feel. Soft skin smooths the ride.
+ */
+export function makeRide() {
+  let y: number | undefined, lean = 0;
+  return (surface: (px: number) => number, x: number, seconds: number) => {
+    const height = surface(x), slope = calm.matches ? 0 : Math.max(-0.07, Math.min(0.07, (surface(x + 10) - surface(x - 10)) * 0.006));
+    const follow = y === undefined || calm.matches ? 1 : 1 - Math.exp(-seconds / 0.035);
+    y = (y ?? height) + (height - (y ?? height)) * follow;
+    lean += (slope - lean) * follow;
+    return { y, lean };
+  };
+}
+
+/** Draw a painted block, pushed down by up to `dent` px around `x`, where the finger presses on it. */
+export function drawBlock(g: CanvasRenderingContext2D, block: HTMLCanvasElement, left: number, width: number, h: number, x: number, dent: number) {
+  const k = block.width / width, reach = HALF * 3;
+  const part = (from: number, to: number, down: number) => {
+    const a = Math.max(left, from), b = Math.min(left + width, to);
+    if (b > a) g.drawImage(block, (a - left) * k, 0, (b - a) * k, block.height, a, down, b - a, h);
+  };
+  if (!dent) return part(left, left + width, 0);
+  part(left, x - reach + 1, 0);
+  part(x + reach, left + width, 0);
+  for (let d = -reach; d < reach; d += 2) part(x + d, x + d + 3, dent * (0.5 + 0.5 * Math.cos((Math.PI * (d + 1)) / reach))); // 1 px of overlap hides the seams
 }
 
 /** The fingertip, with one light per neuron type that glows as more of its neurons fire. Draw it after the surface. */
-export function drawFinger(g: CanvasRenderingContext2D, x: number, y: number, trains: Train[], now: number) {
+export function drawFinger(g: CanvasRenderingContext2D, x: number, y: number, trains: Train[], now: number, lean = 0) {
   const shadow = g.createRadialGradient(0, 0, 0, 0, 0, HALF * 1.15);
   shadow.addColorStop(0, 'rgb(10 12 14 / 0.6)');
   shadow.addColorStop(1, 'rgb(10 12 14 / 0)');
@@ -89,6 +110,10 @@ export function drawFinger(g: CanvasRenderingContext2D, x: number, y: number, tr
   g.arc(0, 0, HALF * 1.15, Math.PI, 0);
   g.fill();
   g.restore();
+  g.save();
+  g.translate(x, y);
+  g.rotate(lean);
+  g.translate(-x, -y);
   g.drawImage(picture, x - 8.5 * MM, y - 46 * MM, 17 * MM, 46.5 * MM); // BOX in cad/render.mjs
   g.font = '700 14px Atkinson, sans-serif';
   TYPES.forEach((type, row) => {
@@ -106,4 +131,5 @@ export function drawFinger(g: CanvasRenderingContext2D, x: number, y: number, tr
     g.fillStyle = '#fff';
     g.fillText(type, cx + 15, cy + 1);
   });
+  g.restore();
 }

@@ -11,19 +11,20 @@ type Look = {
   span?: [number, number]; // heights where those colors are reached
   lean?: (freq: number, i: number) => number; // cycles per mm along the depth, for each wave
   relief?: number; // how tall the bumps behind the front edge are drawn, against the edge itself
+  soft?: number; // px it sinks under a finger pressing with force 1. Hard materials stay put
   bend?: (z: number) => number; // mm that the pattern shifts sideways at depth z. Must be 0 at the front edge
 };
 const chance = (i: number) => { const v = Math.sin(i * 127.1 + 3.7) * 43758.5; return v - Math.floor(v); };
 const scattered = (freq: number, i: number) => freq * (chance(i) * 2.4 - 1.2);
 const LOOKS: Record<(typeof TEXTURES)[number]['id'], Look> = {
-  corduroy: { low: [104, 54, 26], high: [201, 126, 70] },
-  denim: { low: [34, 58, 98], high: [142, 168, 204], lean: (freq, i) => (i < 3 ? freq : scattered(freq, i)), relief: 0.45 },
-  knit: { low: [40, 78, 58], high: [136, 178, 138], bend: (z) => 1.1 * (1 - Math.abs(((z / 2.6) % 1) * 2 - 1)) },
+  corduroy: { low: [104, 54, 26], high: [201, 126, 70], soft: 16 },
+  denim: { low: [34, 58, 98], high: [142, 168, 204], lean: (freq, i) => (i < 3 ? freq : scattered(freq, i)), relief: 0.45, soft: 14 },
+  knit: { low: [40, 78, 58], high: [136, 178, 138], soft: 24, bend: (z) => 1.1 * (1 - Math.abs(((z / 2.6) % 1) * 2 - 1)) },
   wood: { low: [134, 82, 38], high: [221, 176, 112], lean: (freq, i) => freq * (chance(i) * 0.08 - 0.04), relief: 0.3 },
   brick: { low: [112, 46, 32], high: [204, 112, 84], lean: scattered, relief: 0.6 },
   sandpaper: { low: [120, 88, 46], high: [226, 194, 138], lean: scattered, relief: 0.3 },
   tile: { low: [214, 208, 194], high: [62, 140, 138], span: [-2.2, -0.6], relief: 0.6 },
-  paper: { low: [226, 221, 208], high: [255, 253, 246], lean: scattered, relief: 0.4 },
+  paper: { low: [226, 221, 208], high: [255, 253, 246], lean: scattered, relief: 0.4, soft: 8 },
 };
 
 /** Paint `width` x `h` px. `scale` is px per mm, `top` the resting height of the front edge, `depth` the px of top surface. */
@@ -79,6 +80,9 @@ export function paint(kind: number, texture: Texture, width: number, h: number, 
   g.putImageData(image, 0, 0);
   return canvas;
 }
+
+/** How far a material sinks under the finger, in px. Only drawn: the neurons feel the same surface either way. */
+export const sink = (kind: number, force: number) => (LOOKS[TEXTURES[kind].id].soft ?? 0) * force;
 
 /** The front edge in px, for anything that rests on the block. */
 export const edge = (texture: Texture, top: number, x: number) => top - BUMP * height(texture, x);
