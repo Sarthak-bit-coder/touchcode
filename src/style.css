@@ -18,6 +18,7 @@ h3 { font-size: 22px; margin-top: 44px; }
 header { padding-block: 56px 20px; }
 header .lead { max-width: 56ch; margin: 18px 0 22px; }
 canvas { display: block; width: 100%; }
+[hidden] { display: none !important; }
 #stage { height: 280px; background: #e9ece7; cursor: grab; touch-action: pan-y; }
 #stage:active { cursor: grabbing; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
@@ -172,3 +173,15 @@ progress { height: 14px; flex: 1 1 200px; max-width: 420px; accent-color: var(--
   #homeBox { height: 150px; }
   #reveal { min-height: 0; }
 }
+
+/* Use it */
+#use .columns .row label { flex: 1 1 260px; }
+#useSpeed { border: 1.5px solid var(--ink); border-radius: 6px; padding: 0 14px; background: #fff; }
+#useRaster { height: 260px; }
+#useAnswer { font: 700 26px/1.2 Familjen, system-ui, sans-serif; margin-top: 0; }
+#use .files { display: grid; gap: 0; max-width: 72ch; }
+.files li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 4px 20px; padding: 12px 0; border-bottom: 1px solid #d5d9d4; }
+.files a { font-weight: 700; }
+@media (max-width: 760px) { .files li { grid-template-columns: minmax(0, 1fr); } }
+#useFile::file-selector-button { font: inherit; font-weight: 700; min-height: 44px; margin-right: 12px; padding: 0 14px; border: 1.5px solid var(--ink); border-radius: 6px; background: #fff; color: var(--ink); cursor: pointer; }
+#more th, #more td { padding-right: 32px; }

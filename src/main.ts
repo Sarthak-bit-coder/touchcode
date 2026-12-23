@@ -10,6 +10,7 @@ import { initNerve } from './sections/nerve.ts';
 import { initNeurons } from './sections/neurons.ts';
 import { initResults } from './sections/results.ts';
 import { initSpeed } from './sections/speed.ts';
+import { initUse } from './sections/use.ts';
 import { DT, makeFinger, step, type NeuronType } from './sim/neurons.ts';
 import { makeRng } from './sim/random.ts';
 import { features } from './sim/readouts.ts';
@@ -208,6 +209,7 @@ initSpeed();
 initResults();
 initDraw();
 initNerve();
+initUse();
 
 // The fingertip rests while neither it nor its spikes are on screen.
 const seen = new Set<Element>();
@@ -230,9 +232,9 @@ function frame(now: number) {
   const resting = calm.matches && !steady && Math.abs(target - at) < 0.05;
   if (steps > 0 && !resting) advance(steps);
   if (resting) velocity = 0;
-  drawStage(real);
-  drawRaster(raster, trains, time, skin);
-  drawRaster(cardRaster, trains, time, [], only);
+  if (seen.has(stage)) drawStage(real);
+  if (seen.has(raster)) drawRaster(raster, trains, time, skin);
+  if (seen.has(cardRaster)) drawRaster(cardRaster, trains, time, [], only);
   sinceGuess += real;
   if (sinceGuess > 0.3) {
     sinceGuess = 0;

@@ -5,7 +5,8 @@ NeuroAI Hackathon entry. Due December 27, 2026, 8:45 PM Pacific.
 ## Commands
 - `npm run dev`: the site
 - `npm test`: unit tests
-- `npm run experiment`: rewrites `public/results.json` and `src/model.json` (about 45 s)
+- `npm run experiment`: rewrites `public/results.json` and `src/model-one-speed.json`, then runs `train` (minutes)
+- `npm run train`: trains the page's AI on many speeds. Writes `src/model.json`, the `moreTraining` part of `public/results.json`, and the download files in `public/`
 - `npm run test:browser`: Playwright and axe tests in Edge
 - `npm run screenshots`: remakes `docs/screenshots/` (build first)
 - `npm run build`: type-check, then build to `dist/`
@@ -15,6 +16,8 @@ NeuroAI Hackathon entry. Due December 27, 2026, 8:45 PM Pacific.
 - `src/nn/network.ts`: the neural network and its training
 - `src/trial.ts`: one seed of the experiment, shared with the browser worker (`src/worker.ts`)
 - `src/experiment.ts`: runs every seed and writes the results
+- `src/recording.ts`: reads sensor recordings (`time_s,force` CSV)
+- `public/ability_hand_recorder.py`: records touch from a PSYONIC Ability Hand
 - `src/sections/`: one file per page section; `src/canvas.ts` holds shared drawing
 - `e2e/`: browser tests
 - `src/main.ts`, `src/style.css`, `index.html`: the page
@@ -26,6 +29,8 @@ Node runs the TypeScript directly, so imports end in `.ts` and there are no enum
 - Textures are always "simulated", never measurements of real materials.
 - Never tune textures, neurons or training to make a readout win. Neuron settings were frozen before the first experiment. If one must change, say so in the README.
 - Mark each parameter "from a source" (with the link) or "chosen by us".
+- The hand recorder must only read. Never add a movement command, and keep the "not tried on a real hand" and "never on a hand someone is wearing" warnings.
+- Speeds the page's AI practiced on are not "new speeds". Only the experiment tests those.
 - Never claim the stimulation output was tested on people or is safe.
 - Read in full: Oddo 2016. Abstract only: Weber 2013, Mackevicius 2012, George 2019. Check any detail from those three against the full text before putting it on the site.
 

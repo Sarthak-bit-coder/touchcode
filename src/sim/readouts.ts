@@ -11,7 +11,7 @@ export const STEP = 0.0125; // cycles per mm between spectrum samples
 const LINES = 336; // so the spectrum ends at 4.2 cycles/mm, or 336 Hz at 80 mm/s
 const BINS = 20;
 // Bin edges are evenly spaced on a log scale from 0.1 to 4.2 cycles/mm.
-const EDGES = Array.from({ length: BINS + 1 }, (_, i) => Math.round((0.1 * 42 ** (i / BINS)) / STEP));
+export const EDGES = Array.from({ length: BINS + 1 }, (_, i) => Math.round((0.1 * 42 ** (i / BINS)) / STEP));
 
 /**
  * How strongly spikes repeat at step, 2*step, 3*step ... (0 = no rhythm, 1 = perfect rhythm).

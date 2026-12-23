@@ -6,6 +6,7 @@ type Cell = { mean: number; sd: number; confusion: number[][] };
 type Results = {
   textures: string[]; chance: number; seeds: number[]; trainPerTexture: number; testPerTexture: number;
   speeds: number[]; forces: number[]; speed: ByReadout<Cell[]>; force: ByReadout<Cell[]>;
+  moreTraining: { trainTouches: number; testTouches: number; tests: { speed: number; force: number; before: number; after: number }[] };
 };
 const NAMES: Record<Readout, string> = { count: 'Spike count', timing: 'Raw timing', corrected: 'Speed-corrected' };
 const BARS: Record<Readout, string> = { corrected: 'Spike timing, corrected for speed', count: 'Counting spikes', timing: 'Spike timing, not corrected' };
@@ -138,4 +139,11 @@ export async function initResults() {
     [{ r: 'count', name: NAMES.count }, { r: 'corrected', name: 'Raw and corrected timing (identical here)' }]);
   $('tables').innerHTML = table('Speed (mm/s)', results.speeds, results.speed) + table('Force', results.forces, results.force);
   initConfusion(results);
+
+  const { trainTouches, testTouches, tests } = results.moreTraining, fast = tests.find((t) => t.speed === 120)!;
+  const exact = (v: number) => `${(v * 100).toFixed(1)}%`; // so 99.8% is not shown as perfect
+  $('moreHome').textContent = `The AI on this page then practiced on ${trainTouches.toLocaleString('en-US')} touches at many speeds. At 120 mm/s, its right answers went from ${exact(fast.before)} to ${exact(fast.after)}.`;
+  $('more').innerHTML = `<thead><tr><th scope="col">Speed (mm/s)</th><th scope="col">Force</th><th scope="col">First AI</th><th scope="col">After more practice</th></tr></thead><tbody>${tests.map((t) =>
+    `<tr><th scope="row">${t.speed}</th><td>${t.force}</td><td>${exact(t.before)}</td><td><strong>${exact(t.after)}</strong></td></tr>`).join('')}</tbody>`;
+  $('moreNote').textContent = `Each row is ${testTouches} new simulated surfaces, the same ones for both AIs. The speeds and forces are inside the range the second AI practiced on, so this is not a test of surprises. Both AIs use speed-corrected timing. We did not check whether more practice would help the other two readings.`;
 }

@@ -36,8 +36,8 @@ if (!isMainThread) {
     speed: summary('speed', SPEEDS.length), force: summary('force', FORCES.length),
   };
   writeFileSync('public/results.json', JSON.stringify(results));
-  // The live demo uses the speed-corrected network from the first seed, exactly as tested.
-  writeFileSync('src/model.json', JSON.stringify(runs[0].nets.corrected, (_, v) => (typeof v === 'number' ? +v.toFixed(4) : v)));
+  // The first seed's speed-corrected network. `npm run train` compares the app's AI with it.
+  writeFileSync('src/model-one-speed.json', JSON.stringify(runs[0].nets.corrected, (_, v) => (typeof v === 'number' ? +v.toFixed(4) : v)));
 
   const show = (title: string, xs: number[], table: ByReadout<{ mean: number; sd: number }[]>) =>
     console.table(Object.fromEntries(READOUTS.map((r) => [`${title}: ${r}`, Object.fromEntries(

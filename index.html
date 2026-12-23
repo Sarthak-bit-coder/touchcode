@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TouchCode</title>
-<meta name="claude:search" content="An interactive science exhibit about a simulated bionic fingertip. The home page shows how touch becomes nerve signals that an AI reads, and how data helps it. Drag the finger over textures, watch and hear model touch neurons (SA1, RA, PC) fire spikes, play a guessing game against a small neural network, see why finger speed breaks the code, explore experiment charts, and draw your own surface. Off-white, museum-style page with a black surface and a yellow fingertip.">
+<meta name="claude:search" content="An interactive science exhibit about a simulated bionic fingertip. The home page shows how touch becomes nerve signals that an AI reads, and how data helps it. Drag the finger over textures, watch and hear model touch neurons (SA1, RA, PC) fire spikes, play a guessing game against a small neural network, see why finger speed breaks the code, explore experiment charts, and draw your own surface. Test a touch sensor recording, and download the AI and a small recording program for the PSYONIC Ability Hand. Off-white, museum-style page with a black surface and a yellow fingertip.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/src/style.css">
 </head>
@@ -12,7 +12,7 @@
 <nav aria-label="Sections">
   <a class="brand" href="#top">TouchCode</a>
   <div>
-    <a href="#top">Home</a><a href="#touch">Touch</a><a href="#neurons">Neurons</a><a href="#game">Play</a><a href="#why">Speed</a><a href="#results">Results</a><a href="#draw">Draw</a><a href="#nerve">To the nerve</a><a href="#how">How it works</a>
+    <a href="#top">Home</a><a href="#touch">Touch</a><a href="#neurons">Neurons</a><a href="#game">Play</a><a href="#why">Speed</a><a href="#results">Results</a><a href="#draw">Draw</a><a href="#nerve">To the nerve</a><a href="#use">Real sensor</a><a href="#how">How it works</a>
   </div>
 </nav>
 <header id="top">
@@ -33,7 +33,7 @@
       <li>
         <canvas id="homeSpikes" role="img" aria-label="Rows of small marks, one for each signal sent by the SA1, RA and PC neurons."></canvas>
         <h2>The nerves fire</h2>
-        <p>Model nerve cells, called neurons, turn the shaking into quick signals called spikes. Each mark is one spike.</p>
+        <p>Model nerve cells, called neurons, turn the shaking into quick signals called spikes. Each mark is one spike, and each color is one kind of neuron.</p>
       </li>
       <li>
         <div id="homeBox"><strong id="homeAnswer"></strong><span id="homeSure"></span></div>
@@ -49,9 +49,10 @@
     <p class="lead">The AI starts out knowing nothing, so everything it can do comes from examples.</p>
     <div class="pair">
       <ol class="steps">
-        <li><strong>It learns from examples.</strong> We simulate <span id="trainCount">hundreds of</span> touches, all at one finger speed. The AI guesses each texture, sees the right name, and adjusts.</li>
+        <li><strong>It learns from examples.</strong> For our experiment, we simulate <span id="trainCount">hundreds of</span> touches, all at one finger speed. The AI guesses each texture, sees the right name, and adjusts.</li>
         <li><strong>We test it on surprises.</strong> It then gets new surfaces, with the finger moving at speeds it has never met.</li>
         <li><strong>The scores show what works.</strong> When the finger changes speed, the timing of the spikes changes too. Correcting for that speed gave the AI far more right answers.</li>
+        <li><strong>More practice helps.</strong> <span id="moreHome">The AI on this page then practiced on many more touches, at many speeds.</span></li>
       </ol>
       <figure>
         <figcaption>Right answers at new finger speeds</figcaption>
@@ -92,7 +93,7 @@
       <h2 id="guessTitle">AI guess</h2>
       <ol id="guess"><li><span></span><span></span><i></i></li><li><span></span><span></span><i></i></li><li><span></span><span></span><i></i></li></ol>
       <p id="verdict"></p>
-      <p class="note">The AI trained only at 80 mm/s and force 1.0, so it makes more mistakes as you move away from those. It corrects spike timing for finger speed.</p>
+      <p class="note">The AI practiced at speeds from 30 to 200 mm/s and forces from 0.5 to 1.5. It corrects spike timing for finger speed. Very slow touches are harder, because the finger feels less of the surface.</p>
     </section>
   </div>
 
@@ -159,6 +160,11 @@
     <div class="scroll" tabindex="0" role="region" aria-label="Table of mix-ups"><table id="matrix"></table></div>
     <p id="matrixNote" aria-live="polite"></p>
 
+    <h3>Then we gave it more practice</h3>
+    <p>The first AI saw only one speed and one force. The AI on this page learned from many of both. This table shows how often each one was right.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Scores before and after more practice"><table id="more"></table></div>
+    <p class="note" id="moreNote"></p>
+
     <h3>Run it yourself</h3>
     <p>This repeats a small version of the experiment on your own device, with surfaces nobody has seen before.</p>
     <div class="row"><button type="button" id="runLive">Train the AI now</button><progress id="liveBar" max="1" value="0" aria-label="Training progress" hidden></progress></div>
@@ -192,9 +198,40 @@
     <p>In 2016, Oddo and colleagues connected an artificial fingertip to a model neuron like this one and sent one pulse per spike to an amputee's nerve. He correctly compared ridged surfaces in 77 of 80 trials, with the finger always sliding at 10 mm/s. TouchCode asks what happens when that speed changes, and adds a speed-corrected reading that a bionic hand might one day use. The next steps would be real sensor data, then careful lab studies with people.</p>
   </section>
 
-  <section class="band" id="how" aria-labelledby="howTitle">
+  <section class="band" id="use" aria-labelledby="useTitle">
+    <h2 id="useTitle">Use it with a real sensor</h2>
+    <p class="lead">Have a recording from a touch sensor? The AI will tell you which of its eight textures it feels most like.</p>
+    <div class="columns">
+      <div>
+        <div class="row">
+          <label>Finger speed in the recording (mm/s) <input id="useSpeed" type="number" min="20" max="200" value="80"></label>
+          <label>Recording (CSV file) <input id="useFile" type="file" accept=".csv,text/csv"></label>
+        </div>
+        <div class="row"><button type="button" id="useSample" class="strong">Try a sample recording</button><p class="note">Your file stays on your device. It needs two columns, <code>time_s</code> and <code>force</code>, and at least 0.6 seconds of steady sliding.</p></div>
+        <canvas id="useRaster" role="img" aria-label="No recording yet." hidden></canvas>
+      </div>
+      <div aria-live="polite"><p id="useAnswer">No recording yet</p><p id="useWhy">Choose a file, or try the sample.</p></div>
+    </div>
+    <h3>From a bionic hand to this page</h3>
+    <ol class="steps">
+      <li><strong>Connect.</strong> The <a href="https://github.com/psyonicinc/ability-hand-api">PSYONIC Ability Hand</a> has touch sensors and open-source code. Join it to a computer by cable.</li>
+      <li><strong>Record.</strong> Our small Python program saves what a fingertip feels. It only reads the sensors and never tells the hand to move. The steps are at the top of the file.</li>
+      <li><strong>Test.</strong> Choose the saved file above and enter how fast the finger was sliding.</li>
+    </ol>
+    <p><strong>The recorder is experimental. It has not been tried on a real hand, and it must never be used on a hand that someone is wearing.</strong> The AI has only ever learned from simulated touch, so expect wrong answers until it is trained on real recordings. We found no public way to connect Ottobock or i&#8209;Limb hands.</p>
+    <h3>Downloads</h3>
+    <ul class="files">
+      <li><a href="./ability_hand_recorder.py" download>Ability Hand recorder</a> The Python program, experimental</li>
+      <li><a href="./touchcode-ai.json" download>Trained AI</a> The network and how to feed it</li>
+      <li><a href="./results.json" download>Experiment results</a> Every score on this page</li>
+      <li><a href="./sample-spikes.csv" download>Sample spikes</a> Simulated spikes for all eight textures</li>
+      <li><a href="./sample-touch.csv" download>Sample recording</a> One simulated second on a weave</li>
+    </ul>
+  </section>
+
+  <section class="band tint" id="how" aria-labelledby="howTitle">
     <h2 id="howTitle">How it works</h2>
-    <p class="lead">Everything on this page is calculated in your browser from formulas, with no recordings and no outside AI service.</p>
+    <p class="lead">Everything on this page is calculated in your browser from formulas, with no outside AI service. The only recordings are ones you choose to open.</p>
     <ol class="steps">
       <li><strong>Surface.</strong> Each texture is a sum of waves with random variation, so no two samples match.</li>
       <li><strong>Vibration.</strong> Sliding at speed v turns height h(x) into skin movement over time: force × h(v × t), plus a little noise, 4,000 times a second.</li>
@@ -214,17 +251,20 @@
         <tr><td>Rest after a spike</td><td>2 ms</td><td>Chosen by us</td></tr>
         <tr><td>Izhikevich neuron a, b, c, d</td><td>0.02, 0.2, −65, 8</td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4798967/">Oddo et al. 2016</a></td></tr>
         <tr><td>Izhikevich neuron input</td><td>14 per unit of height</td><td>Chosen by us</td></tr>
-        <tr><td>Training</td><td>60 samples per texture, 80 mm/s, force 1</td><td>Chosen by us</td></tr>
-        <tr><td>Testing</td><td>25 new samples per texture and setting, 5 repeats</td><td>Chosen by us</td></tr>
+        <tr><td>Experiment training</td><td>60 samples per texture, 80 mm/s, force 1</td><td>Chosen by us</td></tr>
+        <tr><td>Experiment testing</td><td>25 new samples per texture and setting, 5 repeats</td><td>Chosen by us</td></tr>
+        <tr><td>Training of the AI on this page</td><td>12,000 samples, 30 to 200 mm/s, force 0.5 to 1.5</td><td>Chosen by us</td></tr>
+        <tr><td>Shortest and slowest recording accepted</td><td>0.6 seconds, 100 readings a second</td><td>Chosen by us</td></tr>
       </tbody>
     </table></div>
     <h3>Limits</h3>
     <ul class="plain">
       <li>The textures and neurons are simplified models, not recordings from real materials or people.</li>
+      <li>Recordings are scaled to a standard bump height, because sensor units differ. That hides how rough a surface is, so a recording can never be judged nearly smooth.</li>
       <li>The correction assumes the finger's speed is known exactly.</li>
       <li>All 24 neurons feel the same point, so the model has no picture of the surface across the skin.</li>
       <li>Our SA1 neurons change rhythm on coarse textures but do not fire more, which real ones may do.</li>
-      <li>The AI trained at one speed and one force, which makes spike counts look especially weak.</li>
+      <li>In the experiment, the AI trained at one speed and one force, which makes spike counts look especially weak.</li>
     </ul>
     <h3>Sources</h3>
     <ul class="plain">

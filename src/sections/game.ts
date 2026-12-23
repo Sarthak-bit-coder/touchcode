@@ -9,7 +9,7 @@ import { scan, WINDOW, type Train } from '../sim/scan.ts';
 import { makeTexture, TEXTURES } from '../sim/textures.ts';
 
 const ROUNDS = 5;
-const SPEEDS = [60, 80, 100, 120, 160]; // mostly speeds the AI never trained on, so it can lose too
+const SPEEDS = [60, 80, 100, 120, 160]; // mm/s
 
 export function initGame() {
   const canvas = $<HTMLCanvasElement>('gameRaster'), choices = $('choices'), next = $<HTMLButtonElement>('next');
