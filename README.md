@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-`npm test` runs the unit tests. `npm run experiment` repeats the experiment and gives the same numbers every time.
+`npm test` runs the unit tests. `npm run experiment` repeats the experiment and gives the same numbers every time. `npm run test:browser` checks the page in Microsoft Edge, and `npm run screenshots` remakes the pictures in `docs/screenshots/` after a build.
 
 ## Results
 
@@ -31,7 +31,7 @@ Percent correct on unseen simulated surfaces, mean ± standard deviation over 5 
 - **timing**: the rhythm of the spikes, in cycles per second
 - **corrected**: the same rhythm, in cycles per millimeter of finger movement
 
-Correcting for speed helps at every untrained speed, but does not fully solve the problem. The neurons' own filters stay fixed in cycles per second, so a new speed also changes which neurons respond, and rescaling the spikes cannot undo that. Timing and corrected score the same in the force test because they are the same measurement at 80 mm/s.
+Correcting for speed helps at every untrained speed, but does not fully solve the problem. There are two likely reasons, and we have not tested which matters more. The neurons' own filters stay fixed in cycles per second, so a new speed changes which neurons respond. And in the same half second a faster finger covers more surface, which makes the peaks in the pattern narrower. Timing and corrected score the same in the force test because they are the same measurement at 80 mm/s.
 
 ## Limits
 
@@ -47,4 +47,4 @@ One neuron setting changed during development: the SA1 filter was widened to mak
 
 Ideas and prior work: [Weber et al., PNAS 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC3800989), [Mackevicius et al., J Neurosci 2012](https://pmc.ncbi.nlm.nih.gov/articles/PMC3752122), [Oddo et al., eLife 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4798967/), [George et al., Science Robotics 2019](https://doi.org/10.1126/scirobotics.aax2352).
 
-Built with Claude Code, Vite, TypeScript and Vitest. Fonts: Familjen Grotesk and Atkinson Hyperlegible Next, through Fontsource. The simulation, neural network and charts use no outside libraries.
+Built with Claude Code, Vite, TypeScript, Vitest, Playwright and axe-core. Fonts: Familjen Grotesk and Atkinson Hyperlegible Next, through Fontsource. The simulation, neural network and charts use no outside libraries.

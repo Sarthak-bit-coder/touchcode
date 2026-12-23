@@ -8,6 +8,8 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "test": "vitest run",
+    "test:browser": "playwright test",
+    "screenshots": "node scripts/screenshots.ts",
     "experiment": "node src/experiment.ts"
   },
   "devDependencies": {

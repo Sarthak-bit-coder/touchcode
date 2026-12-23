@@ -1,7 +1,16 @@
 import './style.css';
+import { click, isOn, setSound } from './audio.ts';
+import { $, begin, calm, drawFinger, drawRaster, drawSurface, restOn } from './canvas.ts';
 import model from './model.json';
 import { predict } from './nn/network.ts';
-import { DT, makeFinger, PER_TYPE, step, TYPES } from './sim/neurons.ts';
+import { initDraw } from './sections/draw.ts';
+import { initGame } from './sections/game.ts';
+import { initHome } from './sections/home.ts';
+import { initNerve } from './sections/nerve.ts';
+import { initNeurons } from './sections/neurons.ts';
+import { initResults } from './sections/results.ts';
+import { initSpeed } from './sections/speed.ts';
+import { DT, makeFinger, step, type NeuronType } from './sim/neurons.ts';
 import { makeRng } from './sim/random.ts';
 import { features } from './sim/readouts.ts';
 import { press, WINDOW, type Train } from './sim/scan.ts';
@@ -11,11 +20,7 @@ const SLOW = 8; // the page runs this many times slower than real touch
 const MAX_SPEED = 200; // mm/s
 const TURN = 0.012; // simulated seconds to change direction, about 0.1 s on screen
 const MORPH = 0.35; // seconds for one surface to become the next
-const COLORS = { SA1: '#0060a8', RA: '#b84300', PC: '#00705a' };
-const INK = '#16191d', PAPER = '#f7f8f6', YELLOW = '#ffc61a';
-
-const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const stage = $<HTMLCanvasElement>('stage'), raster = $<HTMLCanvasElement>('raster');
+const stage = $<HTMLCanvasElement>('stage'), raster = $<HTMLCanvasElement>('raster'), cardRaster = $<HTMLCanvasElement>('cardRaster');
 const textureInput = $<HTMLSelectElement>('texture');
 const forceInput = $<HTMLInputElement>('force'), speedInput = $<HTMLInputElement>('speed');
 
@@ -29,15 +34,14 @@ let texture: Texture;
 let before: Texture | undefined; // the surface being replaced, while it changes shape
 let morph = 1; // 0 = still the old surface, 1 = fully the new one
 let tipY: number | undefined; // drawn height of the fingertip, px
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let steady = !calm.matches;
 let heading = 1; // steady scan direction
 let time = 0, travel = 0; // simulated seconds, and mm moved in total
 let at = 8, target = 8; // finger position and where the hand wants it, mm
 let velocity = 0; // mm/s, negative when moving left
-let audio: AudioContext | undefined;
+let only: NeuronType | undefined; // show one neuron type in the second raster
 
-const span = () => (stage.clientWidth < 600 ? 20 : 40); // mm of surface on screen
+const span = () => (stage.clientWidth < 600 ? 14 : 28); // mm of surface on screen
 
 // ---- Simulation ----
 /** Run the same neurons as the experiment for `steps` steps of DT. */
@@ -78,32 +82,7 @@ function advance(steps: number, sound = true) {
   skin.splice(0, Math.max(0, skin.findIndex((p) => p.t > old)));
 }
 
-/** A soft click per spike, like the audio monitor in a nerve lab. Lower pitch = slower neuron type. */
-function click(neuron: number, delay: number) {
-  if (audio?.state !== 'running') return;
-  const start = audio.currentTime + delay;
-  const tone = audio.createOscillator(), volume = audio.createGain();
-  tone.frequency.value = [220, 520, 1300][Math.floor(neuron / PER_TYPE)];
-  volume.gain.setValueAtTime(0.025, start);
-  volume.gain.exponentialRampToValueAtTime(0.0001, start + 0.015);
-  tone.connect(volume).connect(audio.destination);
-  tone.start(start);
-  tone.stop(start + 0.02);
-}
-
 // ---- Drawing ----
-function begin(canvas: HTMLCanvasElement) {
-  const w = canvas.clientWidth, h = canvas.clientHeight, ratio = devicePixelRatio;
-  if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {
-    canvas.width = Math.round(w * ratio);
-    canvas.height = Math.round(h * ratio);
-  }
-  const g = canvas.getContext('2d')!;
-  g.setTransform(ratio, 0, 0, ratio, 0, 0);
-  g.clearRect(0, 0, w, h);
-  return { g, w, h };
-}
-
 function drawStage(real: number) {
   const { g, w, h } = begin(stage);
   const scale = w / span(), top = h * 0.7;
@@ -114,75 +93,14 @@ function drawStage(real: number) {
     return top - 9 * (before && morph < 1 ? h * blend + height(before, px / scale) * (1 - blend) : h);
   };
   const x = at * scale;
-  const half = Math.min(58, w * 0.13);
+  const half = 56;
 
-  // A round tip rolls over bumps: each one lifts it less the further it is from the center.
-  let y = Infinity;
-  for (let d = -half; d <= half; d += 2) y = Math.min(y, surface(x + d) + (0.2 * d * d) / half + half * (d / half) ** 8);
+  let y = restOn(surface, x, half);
   y += force * 7; // pressing harder sinks the skin
   tipY = tipY === undefined ? y : tipY + (y - tipY) * (1 - Math.exp(-real / 0.065)); // soft skin smooths the ride
   y = tipY;
-  g.fillStyle = YELLOW;
-  g.strokeStyle = INK;
-  g.lineWidth = 3;
-  g.beginPath();
-  g.moveTo(x - half, -10);
-  g.lineTo(x - half, y - half * 1.1);
-  g.bezierCurveTo(x - half, y - half * 0.2, x - half * 0.6, y, x, y);
-  g.bezierCurveTo(x + half * 0.6, y, x + half, y - half * 0.2, x + half, y - half * 1.1);
-  g.lineTo(x + half, -10);
-  g.fill();
-  g.stroke();
-
-  // One dot per neuron: lights up when it fires, then fades, so fast firing glows instead of strobing.
-  finger.forEach((n, j) => {
-    const row = Math.floor(j / PER_TYPE), col = j % PER_TYPE;
-    const age = time - (trains[j].t.at(-1) ?? -1);
-    g.beginPath();
-    g.arc(x + ((col - 3.5) / 3.5) * half * 0.62, y - half * (0.62 + row * 0.36), 4.5, 0, 7);
-    g.fillStyle = PAPER;
-    g.fill();
-    g.globalAlpha = Math.exp(-age / 0.012);
-    g.fillStyle = COLORS[n.type];
-    g.fill();
-    g.globalAlpha = 1;
-    g.lineWidth = 1.5;
-    g.strokeStyle = COLORS[n.type];
-    g.stroke();
-  });
-
-  g.fillStyle = INK;
-  g.beginPath();
-  g.moveTo(0, h);
-  for (let px = 0; px <= w; px++) g.lineTo(px, surface(px));
-  g.lineTo(w, h);
-  g.fill();
-}
-
-function drawRaster() {
-  const { g, w, h } = begin(raster);
-  const left = 78, traceH = 70, rowH = (h - traceH - 26) / finger.length;
-  const px = (t: number) => left + ((t - time + WINDOW) / WINDOW) * (w - left - 4);
-  g.font = '700 15px Atkinson, sans-serif';
-  g.textBaseline = 'middle';
-  g.fillStyle = INK;
-  g.fillText('Vibration', 0, traceH / 2);
-  g.beginPath();
-  for (const p of skin) g.lineTo(px(p.t), Math.max(2, Math.min(traceH - 2, traceH / 2 - p.s * 11)));
-  g.strokeStyle = INK;
-  g.lineWidth = 1.25;
-  g.stroke();
-  TYPES.forEach((type, row) => {
-    const y = traceH + row * PER_TYPE * rowH;
-    g.fillStyle = COLORS[type];
-    g.fillText(type, 0, y + (PER_TYPE * rowH) / 2);
-    for (let j = 0; j < PER_TYPE; j++) {
-      for (const t of trains[row * PER_TYPE + j].t) g.fillRect(px(t), y + 4 + j * (rowH - 1), 2, rowH - 2.5);
-    }
-  });
-  g.fillStyle = INK;
-  g.font = '14px Atkinson, sans-serif';
-  g.fillText('Half a second of touch, newest at right', left, h - 9);
+  drawSurface(g, w, h, surface);
+  drawFinger(g, x, y, half, trains, time);
 }
 
 // ---- AI guess ----
@@ -244,14 +162,14 @@ function save() {
   history.replaceState(null, '', `#${TEXTURES[kind].id}-${steadySpeed}-${Math.round(force * 100)}`);
 }
 
+/** Read the link. Menu links such as #results are not settings, so they change nothing. */
 function load() {
   const [, id, v, f] = location.hash.match(/^#([a-z-]+)-(\d+)-(\d+)$/) ?? [];
   const found = TEXTURES.findIndex((t) => t.id === id);
-  if (found >= 0) {
-    steadySpeed = Math.max(20, Math.min(MAX_SPEED, +v));
-    force = Math.max(0.5, Math.min(1.5, +f / 100));
-  }
-  setTexture(Math.max(0, found));
+  if (found < 0) return;
+  steadySpeed = Math.max(20, Math.min(MAX_SPEED, +v));
+  force = Math.max(0.5, Math.min(1.5, +f / 100));
+  setTexture(found);
   sync();
 }
 
@@ -261,11 +179,9 @@ $('random').onclick = () => { setTexture((kind + 1 + Math.floor(Math.random() * 
 forceInput.oninput = () => { force = +forceInput.value; save(); };
 speedInput.oninput = () => { steadySpeed = +speedInput.value; steady = true; save(); };
 $('steady').onclick = () => { steady = !steady; target = at; sync(); };
-$('sound').onclick = () => {
-  if (!audio) audio = new AudioContext();
-  else if (audio.state === 'running') audio.suspend();
-  else audio.resume();
-  audio.onstatechange = () => $('sound').setAttribute('aria-pressed', String(audio!.state === 'running'));
+$('sound').onclick = async () => {
+  await setSound(!isOn());
+  $('sound').setAttribute('aria-pressed', String(isOn()));
 };
 $('controls').onsubmit = (e) => e.preventDefault();
 
@@ -282,9 +198,27 @@ stage.onkeydown = (e) => {
 addEventListener('hashchange', load);
 
 // ---- Run ----
+setTexture(0);
+sync();
 load();
+initHome();
+initNeurons((type) => { only = type; });
+initGame();
+initSpeed();
+initResults();
+initDraw();
+initNerve();
+
+// The fingertip rests while neither it nor its spikes are on screen.
+const seen = new Set<Element>();
+const watcher = new IntersectionObserver((entries) => {
+  const wasIdle = seen.size === 0;
+  for (const e of entries) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target);
+  if (wasIdle && seen.size) { last = performance.now(); requestAnimationFrame(frame); }
+});
 let last = performance.now(), sinceGuess = 0, owed = 0;
 function frame(now: number) {
+  if (!seen.size) return;
   const real = Math.max(0, Math.min(0.05, (now - last) / 1000)); // after a hidden tab, carry on instead of catching up
   last = now;
   // Only whole steps run. The remainder waits for the next frame, so speed is right at any refresh rate.
@@ -297,7 +231,8 @@ function frame(now: number) {
   if (steps > 0 && !resting) advance(steps);
   if (resting) velocity = 0;
   drawStage(real);
-  drawRaster();
+  drawRaster(raster, trains, time, skin);
+  drawRaster(cardRaster, trains, time, [], only);
   sinceGuess += real;
   if (sinceGuess > 0.3) {
     sinceGuess = 0;
@@ -305,4 +240,4 @@ function frame(now: number) {
   }
   requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);
+[stage, raster, cardRaster].forEach((canvas) => watcher.observe(canvas));

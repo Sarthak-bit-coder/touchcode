@@ -51,3 +51,11 @@ export function features(trains: Train[], readout: Readout): number[] {
     });
   });
 }
+
+/** Index of the main rhythm in a spectrum: the slowest strong peak, because echoes repeat at 2x, 3x. For display only. */
+export function mainPeak(curve: ArrayLike<number>, from: number) {
+  const values = Array.from(curve), top = Math.max(...values.slice(from));
+  let i = values.findIndex((v, k) => k >= from && v > top / 2);
+  while (values[i + 1] > values[i]) i++;
+  return i;
+}

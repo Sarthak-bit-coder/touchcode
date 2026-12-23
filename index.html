@@ -4,19 +4,70 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TouchCode</title>
-<meta name="claude:search" content="An interactive science demo of a simulated bionic fingertip. Drag the finger across a textured surface, watch model touch neurons (SA1, RA, PC) fire spikes, optionally hear them, and see a small neural network guess the texture. Off-white, museum-style page with a large black surface and a yellow fingertip.">
+<meta name="claude:search" content="An interactive science exhibit about a simulated bionic fingertip. The home page shows how touch becomes nerve signals that an AI reads, and how data helps it. Drag the finger over textures, watch and hear model touch neurons (SA1, RA, PC) fire spikes, play a guessing game against a small neural network, see why finger speed breaks the code, explore experiment charts, and draw your own surface. Off-white, museum-style page with a black surface and a yellow fingertip.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
-<header>
-  <p class="brand">TouchCode</p>
-  <h1>Drag the finger. Its nerves talk. An AI listens.</h1>
-  <p>This simulated bionic fingertip turns what it touches into spikes, the short electrical pulses nerves use to send messages. A small AI names the texture from the spikes alone.</p>
+<nav aria-label="Sections">
+  <a class="brand" href="#top">TouchCode</a>
+  <div>
+    <a href="#top">Home</a><a href="#touch">Touch</a><a href="#neurons">Neurons</a><a href="#game">Play</a><a href="#why">Speed</a><a href="#results">Results</a><a href="#draw">Draw</a><a href="#nerve">To the nerve</a><a href="#how">How it works</a>
+  </div>
+</nav>
+<header id="top">
+  <div>
+    <h1>Can a bionic hand know what it is touching?</h1>
+    <p class="lead">TouchCode is a simulated fingertip. It turns a surface into nerve signals, and a small AI learns to name the surface from those signals alone.</p>
+    <div class="row"><a class="button strong" href="#touch">Try the finger</a><a class="button" href="#game">Play against the AI</a></div>
+  </div>
 </header>
 <main>
-  <canvas id="stage" tabindex="0" role="slider" aria-label="Fingertip position on the surface, in millimeters" aria-describedby="how" aria-valuemin="0"></canvas>
-  <p id="how"><strong id="state"></strong> <span>Drag the finger, or select it and use the left and right arrow keys. Everything here runs 8 times slower than real touch, so you can see each spike.</span></p>
+  <section id="story" aria-label="How TouchCode works, in three steps">
+    <ol>
+      <li>
+        <canvas id="homeFinger" role="img" aria-label="A yellow fingertip sliding over a ridged black surface."></canvas>
+        <h2>The finger touches</h2>
+        <p>Every surface has its own bumps, so sliding over it makes the skin shake in its own pattern.</p>
+      </li>
+      <li>
+        <canvas id="homeSpikes" role="img" aria-label="Rows of small marks, one for each signal sent by the SA1, RA and PC neurons."></canvas>
+        <h2>The nerves fire</h2>
+        <p>Model nerve cells, called neurons, turn the shaking into quick signals called spikes. Each mark is one spike.</p>
+      </li>
+      <li>
+        <div id="homeBox"><strong id="homeAnswer"></strong><span id="homeSure"></span></div>
+        <h2>The AI names it</h2>
+        <p>The AI never sees the surface. It gets only the spikes and works out which of eight textures made them.</p>
+      </li>
+    </ol>
+    <div class="row"><button type="button" id="homePause">Pause</button><p class="note">This is the real model running, 8 times slower than real touch.</p></div>
+  </section>
+
+  <section class="band tint" id="data" aria-labelledby="dataTitle">
+    <h2 id="dataTitle">How the data helps</h2>
+    <p class="lead">The AI starts out knowing nothing, so everything it can do comes from examples.</p>
+    <div class="pair">
+      <ol class="steps">
+        <li><strong>It learns from examples.</strong> We simulate <span id="trainCount">hundreds of</span> touches, all at one finger speed. The AI guesses each texture, sees the right name, and adjusts.</li>
+        <li><strong>We test it on surprises.</strong> It then gets new surfaces, with the finger moving at speeds it has never met.</li>
+        <li><strong>The scores show what works.</strong> When the finger changes speed, the timing of the spikes changes too. Correcting for that speed gave the AI far more right answers.</li>
+      </ol>
+      <figure>
+        <figcaption>Right answers at new finger speeds</figcaption>
+        <ul id="homeBars"></ul>
+        <p><a href="#results">See the full result</a></p>
+      </figure>
+    </div>
+    <p>One day, a reading like this might help a bionic hand recognize a surface whether it moves slowly or quickly. That is a possible use. So far, TouchCode is a simulation and has not been tested on people.</p>
+  </section>
+
+  <section id="touch" aria-labelledby="touchTitle">
+    <h2 id="touchTitle">Touch it yourself</h2>
+    <p class="lead">Drag the finger. Its nerves talk. An AI listens.</p>
+  </section>
+  <canvas id="stage" tabindex="0" role="slider" aria-label="Fingertip position on the surface, in millimeters" aria-describedby="help" aria-valuemin="0"></canvas>
+  <p id="help"><strong id="state"></strong> <span>Drag the finger, or select it and use the left and right arrow keys. Everything here runs 8 times slower than real touch, so you can see each spike.</span></p>
 
   <form id="controls">
     <label>Texture <select id="texture"></select></label>
@@ -44,12 +95,149 @@
       <p class="note">The AI trained only at 80 mm/s and force 1.0, so it makes more mistakes as you move away from those. It corrects spike timing for finger speed.</p>
     </section>
   </div>
+
+  <section class="band" id="neurons" aria-labelledby="neuronsTitle">
+    <h2 id="neuronsTitle">Meet your touch neurons</h2>
+    <p class="lead">Your fingertip has different kinds of nerve cell, called neurons, and each kind notices something different.</p>
+    <div id="cards"></div>
+    <p id="cardNote" aria-live="polite">Showing all three types. Pick a card to see one alone.</p>
+    <canvas id="cardRaster" role="img" aria-label="Live spikes from the finger you can drag, for the chosen neuron types."></canvas>
+    <p class="note">Each curve shows how strongly our model neuron responds to a vibration, from slow (left) to fast (right). Hz means times per second.</p>
+  </section>
+
+  <section class="band" id="game" aria-labelledby="gameTitle">
+    <h2 id="gameTitle">You against the AI</h2>
+    <p class="lead">The texture is hidden, and all you get is the spikes. Can you read them better than the AI?</p>
+    <div class="columns">
+      <div>
+        <p id="round"></p>
+        <canvas id="gameRaster" role="img"></canvas>
+      </div>
+      <div>
+        <p id="reveal" aria-live="polite"></p>
+        <div id="choices"></div>
+        <div class="row">
+          <button type="button" id="next" class="strong" hidden>Next round</button>
+          <button type="button" id="listen">Listen to the spikes</button>
+          <button type="button" id="share" hidden>Copy my score</button>
+        </div>
+        <p id="shared" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band tint" id="why" aria-labelledby="speedTitle">
+    <h2 id="speedTitle">Why speed breaks it</h2>
+    <p class="lead">Move faster over the same ridges and the neurons fire in a quicker rhythm, so the same surface looks like a new one.</p>
+    <div class="pair">
+      <figure><figcaption>Slow finger, 80 mm/s</figcaption><canvas id="slowRaster" role="img" aria-label="PC neuron spikes at 80 mm/s: further apart."></canvas></figure>
+      <figure><figcaption>Fast finger, 120 mm/s</figcaption><canvas id="fastRaster" role="img" aria-label="PC neuron spikes at 120 mm/s: closer together."></canvas></figure>
+    </div>
+    <div class="row">
+      <button type="button" id="correct" aria-pressed="false">Correct for speed</button>
+      <p id="speedNote" aria-live="polite">Not lined up. The same surface looks like two different ones, because a faster finger crosses the ridges faster.</p>
+    </div>
+    <canvas id="spectrum" role="img"></canvas>
+    <p id="axis"></p>
+    <p class="note">Peaks show the rhythms in the PC neurons' spikes on a fine grating. The first peak is the ridges themselves, and the next is an echo at double the rhythm. Each side is scaled to its own tallest peak, and rhythms below 10 Hz are left out because half a second is too short to judge them. The correction divides by finger speed, which a robot hand could measure from its own movement.</p>
+  </section>
+
+  <section class="band" id="results" aria-labelledby="resultsTitle">
+    <h2 id="resultsTitle">The result</h2>
+    <p class="lead">We trained the AI at one speed, then tested it at speeds it had never met.</p>
+    <p id="finding"></p>
+    <div class="pair charts">
+      <figure id="speedChart"><figcaption>Right answers at each finger speed (trained at 80)</figcaption><ul class="key"></ul><svg role="img" aria-label="Line chart of accuracy against finger speed. The exact numbers are in the table below."></svg><output></output></figure>
+      <figure id="forceChart"><figcaption>Right answers at each finger force (trained at 1)</figcaption><ul class="key"></ul><svg role="img" aria-label="Line chart of accuracy against finger force. The exact numbers are in the table below."></svg><output></output></figure>
+    </div>
+    <p id="caveat"></p>
+    <details><summary>See the exact numbers</summary><p>Percent right, average and spread (standard deviation) over 5 repeats with different random surfaces.</p><div class="scroll" tabindex="0" role="region" aria-label="Accuracy tables" id="tables"></div></details>
+
+    <h3>What it mixes up</h3>
+    <p>Each row is the simulated texture the finger touched. Numbers show the percent of times the AI gave each answer, so a perfect AI has 100 all the way down the diagonal.</p>
+    <div class="row"><label>What the AI reads <select id="matrixReadout"></select></label><label>Finger speed <select id="matrixSpeed"></select></label></div>
+    <div class="scroll" tabindex="0" role="region" aria-label="Table of mix-ups"><table id="matrix"></table></div>
+    <p id="matrixNote" aria-live="polite"></p>
+
+    <h3>Run it yourself</h3>
+    <p>This repeats a small version of the experiment on your own device, with surfaces nobody has seen before.</p>
+    <div class="row"><button type="button" id="runLive">Train the AI now</button><progress id="liveBar" max="1" value="0" aria-label="Training progress" hidden></progress></div>
+    <div id="liveResult" aria-live="polite"></div>
+  </section>
+
+  <section class="band" id="draw" aria-labelledby="drawTitle">
+    <h2 id="drawTitle">Draw a texture</h2>
+    <p class="lead">Draw the side view of a surface, 10 mm long, and the finger will feel it and say what it is most like.</p>
+    <canvas id="pad" role="img" aria-label="Drawing area for a surface. Use the example button if you cannot draw."></canvas>
+    <div class="row"><button type="button" id="padExample">Try an example</button><button type="button" id="padClear">Flatten it</button></div>
+    <div class="columns">
+      <canvas id="padRaster" role="img"></canvas>
+      <div aria-live="polite"><p id="feels"></p><p id="reason"></p><p class="note">The AI knows only eight textures, so it always picks the closest one. The finger feels your drawing over and over at 80 mm/s, and bumps are scaled to a standard height.</p></div>
+    </div>
+  </section>
+
+  <section class="band tint" id="nerve" aria-labelledby="nerveTitle">
+    <h2 id="nerveTitle">From robot finger to nerve</h2>
+    <p class="lead">The same spikes can go two ways: to an AI that names the texture, or toward a nerve as tiny pulses.</p>
+    <div id="flow">
+      <p><strong>Fingertip sensor</strong> feels the skin move</p>
+      <p><strong>Model neurons</strong> turn movement into spikes</p>
+      <div>
+        <p><strong>AI</strong> corrects for speed and names the texture</p>
+        <p><strong>Nerve stimulator</strong> would send one pulse per spike</p>
+      </div>
+    </div>
+    <canvas id="pulses" role="img" aria-label="Three matching strips. Each ridge moves the skin, the model neuron fires, and every spike becomes one pulse."></canvas>
+    <p class="note">An illustration, 6 times slower than real life. It was not tested on people, and nothing here shows that it is safe to use. The strips show a coarse grating at 20 mm/s and an Izhikevich neuron, a simple formula for how a neuron fires.</p>
+    <p>In 2016, Oddo and colleagues connected an artificial fingertip to a model neuron like this one and sent one pulse per spike to an amputee's nerve. He correctly compared ridged surfaces in 77 of 80 trials, with the finger always sliding at 10 mm/s. TouchCode asks what happens when that speed changes, and adds a speed-corrected reading that a bionic hand might one day use. The next steps would be real sensor data, then careful lab studies with people.</p>
+  </section>
+
+  <section class="band" id="how" aria-labelledby="howTitle">
+    <h2 id="howTitle">How it works</h2>
+    <p class="lead">Everything on this page is calculated in your browser from formulas, with no recordings and no outside AI service.</p>
+    <ol class="steps">
+      <li><strong>Surface.</strong> Each texture is a sum of waves with random variation, so no two samples match.</li>
+      <li><strong>Vibration.</strong> Sliding at speed v turns height h(x) into skin movement over time: force × h(v × t), plus a little noise, 4,000 times a second.</li>
+      <li><strong>Spikes.</strong> 24 model neurons, 8 of each type, filter that movement. Each one charges up, leaks, and fires when it reaches its limit.</li>
+      <li><strong>Reading.</strong> The AI gets half a second of spikes in one of three forms: how many, their rhythm per second, or their rhythm per millimeter.</li>
+      <li><strong>AI.</strong> A small neural network with 16 hidden units, written from scratch, learns by adjusting its weights after each mistake (backpropagation).</li>
+    </ol>
+    <h3>Settings and where they come from</h3>
+    <div class="scroll" tabindex="0" role="region" aria-label="Settings table"><table>
+      <thead><tr><th scope="col">Setting</th><th scope="col">Value</th><th scope="col">Where from</th></tr></thead>
+      <tbody>
+        <tr><td>Textures and their variation</td><td>8 kinds, detail up to 4.5 waves per mm</td><td>Chosen by us</td></tr>
+        <tr><td>SA1 filter</td><td>Below 45 Hz</td><td>Chosen by us</td></tr>
+        <tr><td>RA filter</td><td>15 to 60 Hz</td><td>Chosen by us</td></tr>
+        <tr><td>PC filter</td><td>150 to 400 Hz</td><td>Chosen by us</td></tr>
+        <tr><td>Neuron leak time</td><td>8 ms (SA1, RA), 2 ms (PC)</td><td>Chosen by us</td></tr>
+        <tr><td>Rest after a spike</td><td>2 ms</td><td>Chosen by us</td></tr>
+        <tr><td>Izhikevich neuron a, b, c, d</td><td>0.02, 0.2, −65, 8</td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4798967/">Oddo et al. 2016</a></td></tr>
+        <tr><td>Izhikevich neuron input</td><td>14 per unit of height</td><td>Chosen by us</td></tr>
+        <tr><td>Training</td><td>60 samples per texture, 80 mm/s, force 1</td><td>Chosen by us</td></tr>
+        <tr><td>Testing</td><td>25 new samples per texture and setting, 5 repeats</td><td>Chosen by us</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Limits</h3>
+    <ul class="plain">
+      <li>The textures and neurons are simplified models, not recordings from real materials or people.</li>
+      <li>The correction assumes the finger's speed is known exactly.</li>
+      <li>All 24 neurons feel the same point, so the model has no picture of the surface across the skin.</li>
+      <li>Our SA1 neurons change rhythm on coarse textures but do not fire more, which real ones may do.</li>
+      <li>The AI trained at one speed and one force, which makes spike counts look especially weak.</li>
+    </ul>
+    <h3>Sources</h3>
+    <ul class="plain">
+      <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3800989">Weber et al., PNAS 2013</a>: touch spike patterns stretch and shrink in time with scanning speed, and that could be undone.</li>
+      <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3752122">Mackevicius et al., J Neurosci 2012</a>: the exact timing of touch spikes carries information about vibration.</li>
+      <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4798967/">Oddo et al., eLife 2016</a>: an artificial fingertip, a model neuron and nerve pulses let people tell surfaces apart.</li>
+      <li><a href="https://doi.org/10.1126/scirobotics.aax2352">George et al., Science Robotics 2019</a>: nature-like touch feedback helped one bionic hand user identify objects faster.</li>
+    </ul>
+    <h3>Credits</h3>
+    <p>Built with Claude Code. Made with Vite, TypeScript, Vitest, Playwright and axe-core. Fonts: Familjen Grotesk and Atkinson Hyperlegible Next, through Fontsource. The simulation, neural network and charts use no outside libraries.</p>
+  </section>
 </main>
-<footer>
-  <p>The textures and neurons are simplified computer models, not recordings from real materials or people. Neuron settings were chosen by us. This is a school project, not a medical device.</p>
-  <p>The idea builds on <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3800989">Weber et al., PNAS 2013</a>, which found that touch spike patterns stretch and shrink with scanning speed, and <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4798967/">Oddo et al., eLife 2016</a>, which turned an artificial fingertip's signals into nerve pulses.</p>
-  <p>Built with Claude Code, Vite, TypeScript and Vitest. Fonts: Familjen Grotesk and Atkinson Hyperlegible Next, through Fontsource.</p>
-</footer>
+<footer><p>TouchCode is a student project for the NeuroAI Hackathon. It is not a medical device.</p></footer>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

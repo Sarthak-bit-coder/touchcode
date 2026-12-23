@@ -6,12 +6,17 @@ NeuroAI Hackathon entry. Due December 27, 2026, 8:45 PM Pacific.
 - `npm run dev`: the site
 - `npm test`: unit tests
 - `npm run experiment`: rewrites `public/results.json` and `src/model.json` (about 45 s)
+- `npm run test:browser`: Playwright and axe tests in Edge
+- `npm run screenshots`: remakes `docs/screenshots/` (build first)
 - `npm run build`: type-check, then build to `dist/`
 
 ## Layout
 - `src/sim/`: textures, neurons, scanning, readouts. Pure functions, no DOM.
 - `src/nn/network.ts`: the neural network and its training
-- `src/experiment.ts`: the experiment
+- `src/trial.ts`: one seed of the experiment, shared with the browser worker (`src/worker.ts`)
+- `src/experiment.ts`: runs every seed and writes the results
+- `src/sections/`: one file per page section; `src/canvas.ts` holds shared drawing
+- `e2e/`: browser tests
 - `src/main.ts`, `src/style.css`, `index.html`: the page
 
 Node runs the TypeScript directly, so imports end in `.ts` and there are no enums.
@@ -25,6 +30,6 @@ Node runs the TypeScript directly, so imports end in `.ts` and there are no enum
 - Read in full: Oddo 2016. Abstract only: Weber 2013, Mackevicius 2012, George 2019. Check any detail from those three against the full text before putting it on the site.
 
 ## Milestones
-Done: 1 skeleton, 2 simulation, 3 experiment, 4 live demo.
-Next: 5 speed problem and results, 6 remaining sections and deploy, 7 game, 8 draw a texture.
+Done: all sections built, with a home page first.
+Left: public deploy (needs the user's explicit yes), the `[BRIJ: ...]` parts of `SUBMISSION.md`, the video.
 Cut in this order if short of time: draw a texture, run it yourself, hear the neurons, game.

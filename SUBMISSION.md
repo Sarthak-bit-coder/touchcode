@@ -1,0 +1,51 @@
+# TouchCode: Devpost draft
+
+Every result below comes from `public/results.json`. Replace each `[BRIJ: ...]` with your own words.
+
+## Project Title
+
+TouchCode: can an AI read touch when the finger changes speed?
+
+## Project Description
+
+**Inspiration.** [BRIJ: why touch or bionic hands matter to you, in two or three sentences.]
+
+**Question.** Nerves send touch as short signals called spikes. Should an AI read how many spikes arrive, or when they arrive? And does correcting the timing for finger speed keep recognition working at speeds the AI never trained on?
+
+**Solution.** TouchCode is a simulated bionic fingertip that runs in the browser. It slides over simulated textures, 24 model touch neurons turn the vibration into spikes, and a small neural network names the texture from the spikes alone. Visitors can drag the finger, hear the neurons, play against the AI, draw their own surface, and retrain the AI on their own device.
+
+**Finding.** At 120 mm/s, a speed it never trained on, the AI was right 75.8% of the time with speed-corrected timing, 42.3% with spike counts and 21.9% with uncorrected timing. Guessing would score 12.5%. The correction is not a full fix: it falls to 60.7% at 160 mm/s.
+
+## Neuroscience and AI Connection
+
+The neuroscience shapes the AI's input. Three neuron models, named after the SA1, RA and PC types in skin, each respond to a different range of vibration. The AI gets the same spikes in three forms: a count, a rhythm per second, and a rhythm per millimeter of finger movement. Comparing them tests which form still works when the hand moves differently.
+
+The same kind of spikes could one day drive nerve stimulation. TouchCode only illustrates that idea. It was not tested on people, and nothing here shows it is safe.
+
+## Methodology
+
+- **Textures:** 8 simulated kinds, each a sum of waves with random variation.
+- **Neurons:** 8 each of SA1, RA and PC, each a filter followed by a leaky integrate-and-fire model. These settings were chosen by us and fixed before any accuracy was measured.
+- **AI:** one hidden layer of 16 units, written from scratch in TypeScript.
+- **Training:** 60 samples per texture, all at 80 mm/s and force 1.
+- **Testing:** 25 new samples per texture at each of 6 speeds and 5 forces, repeated with 5 random seeds.
+- **Checks:** unit tests compare the simulation with formulas worked out separately, such as vibration frequency = ridges per mm × speed. Running the experiment again gives identical numbers.
+
+## Potential Impact
+
+If the result holds with real sensors, a bionic or robot hand could recognize a surface without having to move at one fixed speed. The next steps are real sensor data, then careful lab studies with people.
+
+[BRIJ: who you hope this helps, and what you would do next.]
+
+## Supporting Materials
+
+- Live site: [BRIJ: link once it is public]
+- Code: [BRIJ: link once it is public]
+- Video: [BRIJ: link]
+- Pictures: `docs/screenshots/`
+
+**Built with:** TypeScript, Vite, Vitest, Playwright, axe-core, Fontsource (Familjen Grotesk, Atkinson Hyperlegible Next), Claude Code.
+
+**How AI tools were used:** Claude Code wrote the code, tests and first drafts of the text from a brief written by the entrant. [BRIJ: check this is accurate, and add what you decided, checked or changed yourself.]
+
+**Sources:** Weber et al., PNAS 2013; Mackevicius et al., J Neurosci 2012; Oddo et al., eLife 2016; George et al., Science Robotics 2019. Links are in the README. Oddo was read in full; the other three were read as abstracts.

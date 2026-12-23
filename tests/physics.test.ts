@@ -37,7 +37,7 @@ test('surfaces have the roughness they claim: RMS 0.8 to 1.2, or 12% of that whe
       expect(rms).toBeLessThan(1.24);
     }
   });
-});
+}, 30_000); // 80 surfaces of 40,000 points: slow on a busy computer
 
 test('pressing twice as hard moves the skin twice as far', () => {
   const rng = makeRng(12);

@@ -1,0 +1,147 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+const sizes = { phone: { width: 390, height: 844 }, laptop: { width: 1280, height: 800 } };
+
+test.beforeEach(async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('pageerror', (e) => errors.push(e.message));
+  (page as Page & { errors: string[] }).errors = errors;
+});
+test.afterEach(async ({ page }) => { expect((page as Page & { errors: string[] }).errors).toEqual([]); });
+
+for (const [name, viewport] of Object.entries(sizes)) {
+  test(`${name}: loads, fits the width and has no serious accessibility issue`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    await expect(page.locator('#finding')).toContainText('%');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.filter((v) => ['serious', 'critical'].includes(v.impact!)).map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
+  });
+}
+
+test('dragging the finger over a new texture updates the guess', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#guess li').first()).toContainText('Fine grating');
+  await page.selectOption('#texture', { label: 'Raised dots' });
+  await page.locator('#stage').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(600); // smooth scrolling
+  const box = (await page.locator('#stage').boundingBox())!;
+  await page.mouse.move(box.x + 200, box.y + 100);
+  await page.mouse.down();
+  for (let i = 0; i < 40; i++) await page.mouse.move(box.x + 200 + i * 18, box.y + 100, { steps: 2 });
+  await expect(page.locator('#steady')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#guess li').first()).toContainText('Raised dots');
+  await page.mouse.up();
+});
+
+test('arrow keys move the finger', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#stage').focus();
+  const at = async () => Number(await page.locator('#stage').getAttribute('aria-valuenow'));
+  for (let i = 0; i < 25; i++) await page.keyboard.press('ArrowLeft');
+  await expect.poll(at).toBeLessThan(3);
+  for (let i = 0; i < 8; i++) await page.keyboard.press('ArrowRight');
+  await expect.poll(at).toBeGreaterThan(12);
+});
+
+test('a link restores the view, and the menu does not change it', async ({ page }) => {
+  await page.goto('/#twill-120-125');
+  await expect(page.locator('#speedOut')).toHaveText('120 mm/s');
+  await expect(page.locator('#forceOut')).toHaveText('1.25');
+  await page.getByRole('link', { name: 'Results' }).click();
+  await expect(page.locator('#texture')).toHaveValue('3');
+  await expect(page.locator('#results')).toBeInViewport();
+});
+
+test('the game runs five rounds and offers the score', async ({ page }) => {
+  await page.goto('/');
+  for (let round = 1; round <= 5; round++) {
+    await expect(page.locator('#round')).toContainText(`Round ${round} of 5`);
+    await page.locator('#choices button').first().click();
+    await expect(page.locator('#reveal')).toContainText('Score: you');
+    if (round < 5) await page.locator('#next').click();
+  }
+  await page.locator('#share').click();
+  await expect(page.locator('#shared')).not.toBeEmpty();
+  await page.locator('#next').click();
+  await expect(page.locator('#round')).toContainText('Round 1 of 5');
+});
+
+test('correcting for speed lines the peaks up', async ({ page }) => {
+  await page.goto('/');
+  const peaks = async () => ((await page.locator('#spectrum').getAttribute('aria-label'))!.match(/[\d.]+(?= hertz| per)/g) ?? []).map(Number);
+  await expect.poll(async () => (await peaks()).length).toBe(2);
+  const [slow, fast] = await peaks();
+  expect(fast / slow).toBeCloseTo(1.5, 1);
+  await page.locator('#correct').click();
+  await expect(page.locator('#axis')).toContainText('per millimeter');
+  const [a, b] = await peaks();
+  expect(Math.abs(a - b)).toBeLessThan(0.05);
+});
+
+test('the live experiment trains in the browser', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto('/');
+  await page.locator('#runLive').click();
+  await expect(page.locator('#liveResult table')).toBeVisible({ timeout: 50_000 });
+});
+
+test('drawing a surface gives an answer and a reason', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#pad').scrollIntoViewIfNeeded();
+  await expect(page.locator('#reason')).toContainText('every 2.0 mm'); // the first example has 5 ridges in 10 mm
+  const before = await page.locator('#reason').textContent();
+  const box = (await page.locator('#pad').boundingBox())!;
+  await page.mouse.move(box.x + 5, box.y + 120);
+  await page.mouse.down();
+  for (let i = 1; i <= 60; i++) await page.mouse.move(box.x + (i / 60) * (box.width - 5), box.y + 110 + (i % 2 ? 60 : -60));
+  await page.mouse.up();
+  await expect(page.locator('#feels')).toContainText('Feels most like');
+  expect(await page.locator('#reason').textContent()).not.toBe(before);
+  await page.locator('#padClear').click();
+  await expect(page.locator('#feels')).toContainText('nearly smooth');
+});
+
+test('with reduced motion nothing moves until asked', async ({ browser }) => {
+  const page = await browser.newPage({ reducedMotion: 'reduce', viewport: sizes.laptop, baseURL: 'http://localhost:4173' });
+  await page.goto('/');
+  await expect(page.locator('#finding')).toContainText('%');
+  await page.waitForTimeout(300);
+  const shot = () => page.locator('#stage').evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  const first = await shot();
+  await page.waitForTimeout(500);
+  expect(await shot()).toBe(first);
+  await page.locator('#steady').click();
+  await page.waitForTimeout(300);
+  expect(await shot()).not.toBe(first);
+  await page.close();
+});
+
+test('every id is unique and every menu link has a target', async ({ page }) => {
+  await page.goto('/');
+  const { repeated, missing } = await page.evaluate(() => {
+    const ids = [...document.querySelectorAll('[id]')].map((e) => e.id);
+    return {
+      repeated: ids.filter((id, i) => ids.indexOf(id) !== i),
+      missing: [...document.querySelectorAll('nav a')].map((a) => a.getAttribute('href')!.slice(1)).filter((id) => !ids.includes(id)),
+    };
+  });
+  expect(repeated).toEqual([]);
+  expect(missing).toEqual([]);
+});
+
+test('the home page explains the app, answers live and can be paused', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#homeBars li')).toHaveCount(4);
+  await expect(page.locator('#trainCount')).toHaveText('480');
+  await expect(page.locator('#homeSure')).toContainText('sure', { timeout: 15_000 });
+  await page.locator('#homePause').click();
+  const answer = await page.locator('#homeAnswer').textContent();
+  await page.waitForTimeout(3000);
+  await expect(page.locator('#homeAnswer')).toHaveText(answer!);
+  await page.getByRole('link', { name: 'Try the finger' }).click();
+  await expect(page.locator('#stage')).toBeInViewport();
+});

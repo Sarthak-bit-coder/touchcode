@@ -5,5 +5,5 @@
     "strict": true, "noEmit": true, "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true, "resolveJsonModule": true, "skipLibCheck": true
   },
-  "include": ["src", "tests", "vite.config.ts"]
+  "include": ["src", "tests", "e2e", "scripts", "vite.config.ts", "playwright.config.ts"]
 }
