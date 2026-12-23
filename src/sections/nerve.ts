@@ -1,7 +1,6 @@
 import { $, begin, calm, COLORS, INK, onResize } from '../canvas.ts';
 import { izhikevich } from '../sim/neurons.ts';
-import { makeRng } from '../sim/random.ts';
-import { height, makeTexture } from '../sim/textures.ts';
+import { height } from '../sim/textures.ts';
 
 const SPEED = 20; // mm/s, slow enough for this neuron to mark every ridge
 const GAIN = 14; // input current per unit of height, chosen by us
@@ -11,7 +10,7 @@ const SLOW = 6;
 
 export function initNerve() {
   const canvas = $<HTMLCanvasElement>('pulses');
-  const texture = makeTexture(1, makeRng(90_000_001));
+  const texture = [1.3, -0.43, 0.26].map((amp, i) => ({ freq: 0.5 * (2 * i + 1), amp, phase: Math.PI / 2 })); // a coarse grating: square ridges 2 mm apart
   const skin = (t: number) => height(texture, SPEED * t);
   const spikes = izhikevich((ms) => GAIN * Math.max(0, skin(ms / 1000)), LOOP * 1000).map((ms) => ms / 1000);
 

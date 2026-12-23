@@ -62,7 +62,7 @@ test('the sensor unit, offset and steady drift do not change the spikes', () => 
 test('the AI names textures from recorded files, fast and slow sensors alike', () => {
   let right = 0, total = 0;
   for (const [rate, speed] of [[1000, 80], [500, 40]]) {
-    for (let kind = 0; kind < TEXTURES.length - 1; kind++) { // not "nearly smooth": scaling hides how deep the bumps are
+    for (let kind = 0; kind < TEXTURES.length - 1; kind++) { // not paper: scaling hides how deep the bumps are
       for (let seed = 0; seed < 3; seed++) {
         const p = predict(model, features(feelRecording(parseRecording(sampleCsv(kind, 95_000_100 + seed, speed, rate)), speed), 'corrected'));
         total++;

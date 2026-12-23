@@ -26,13 +26,13 @@ test('vibration (Hz) = surface detail (cycles/mm) x speed (mm/s), for 50 random 
   }
 });
 
-test('surfaces have the roughness they claim: RMS 0.8 to 1.2, or 12% of that when nearly smooth', () => {
+test('surfaces have the roughness they claim: RMS 0.8 to 1.2, or 12% of that for paper', () => {
   TEXTURES.forEach((t, kind) => {
     for (let seed = 0; seed < 10; seed++) {
       const texture = makeTexture(kind, makeRng(seed));
       let sum = 0;
       for (let i = 0; i < 40000; i++) sum += height(texture, i * 0.05) ** 2;
-      const rms = Math.sqrt(sum / 40000) / (t.id === 'smooth' ? 0.12 : 1);
+      const rms = Math.sqrt(sum / 40000) / (t.id === 'paper' ? 0.12 : 1);
       expect(rms).toBeGreaterThan(0.76);
       expect(rms).toBeLessThan(1.24);
     }

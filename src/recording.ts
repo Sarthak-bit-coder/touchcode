@@ -51,8 +51,8 @@ export function feelRecording({ time, force }: Recording, speed: number): Train[
 /** The closest together ridges can be (mm) for this many readings per second to show them. */
 export const finest = (rate: number, speed: number) => (2 * speed) / rate;
 
-/** One simulated second of a finger on a weave, as a sensor taking 1,000 readings a second would save it. */
-export function sampleCsv(kind = 2, seed = 95_000_001, speed = TRAIN_SPEED, rate = 1000) {
+/** One simulated second of a finger on denim, as a sensor taking 1,000 readings a second would save it. */
+export function sampleCsv(kind = 1, seed = 95_000_001, speed = TRAIN_SPEED, rate = 1000) {
   const rng = makeRng(seed), texture = makeTexture(kind, rng);
   return 'time_s,force\n' + Array.from({ length: rate + 1 }, (_, i) => `${(i / rate).toFixed(6)},${press(1, height(texture, (speed * i) / rate), rng()).toFixed(5)}`).join('\n') + '\n';
 }

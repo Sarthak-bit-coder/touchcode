@@ -1,9 +1,7 @@
 import { $, begin, calm, drawRaster, INK, onResize, QUIET, YELLOW } from '../canvas.ts';
 import { PER_TYPE } from '../sim/neurons.ts';
-import { makeRng } from '../sim/random.ts';
 import { mainPeak, spectrum, TRAIN_SPEED } from '../sim/readouts.ts';
 import { scan, WINDOW, type Train } from '../sim/scan.ts';
-import { makeTexture } from '../sim/textures.ts';
 
 const SLOW = 80, FAST = 120; // mm/s. Not 60 and 120: at exactly double, the echo of one hides the other.
 const TOP = 336; // Hz shown
@@ -20,7 +18,7 @@ function rhythm(trains: Train[]) {
 }
 
 export function initSpeed() {
-  const texture = makeTexture(0, makeRng(90_000_000)); // the same fine grating as the demo at the top
+  const texture = [{ freq: 2, amp: 1.4, phase: 0 }]; // a fine grating: ridges 0.5 mm apart
   const runs = [SLOW, FAST].map((speed) => {
     const trains = scan(texture, speed, 1, 1);
     return { speed, trains, ...rhythm(trains) };

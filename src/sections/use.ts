@@ -48,7 +48,7 @@ export function initUse() {
   speedInput.onchange = read;
   $('useSample').onclick = () => {
     text = sampleCsv();
-    name = 'Simulated sample of a weave';
+    name = 'Simulated sample of denim';
     speedInput.value = String(TRAIN_SPEED);
     fileInput.value = '';
     read();
