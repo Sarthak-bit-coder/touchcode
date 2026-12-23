@@ -1,19 +1,27 @@
+import { isFeeling } from './feel.ts';
 import { PER_TYPE } from './sim/neurons.ts';
 import type { Train } from './sim/scan.ts';
 
 let audio: AudioContext | undefined;
+let clicks = false;
 
-export const isOn = () => audio?.state === 'running';
+export const context = () => (audio ??= new AudioContext());
+export const isOn = () => clicks;
 
 /** Browsers only allow sound after a click, so call this from one. */
 export async function setSound(on: boolean) {
-  audio ??= new AudioContext();
-  await (on ? audio.resume() : audio.suspend());
+  clicks = on;
+  await (on ? context().resume() : rest());
+}
+
+/** Let the sound system sleep once neither the clicks nor the hum need it. */
+export async function rest() {
+  if (!clicks && !isFeeling()) await audio?.suspend();
 }
 
 /** A soft click per spike, like the audio monitor in a nerve lab. Lower pitch = slower neuron type. */
 export function click(neuron: number, delay: number) {
-  if (!audio || audio.state !== 'running') return;
+  if (!clicks || audio?.state !== 'running') return;
   const start = audio.currentTime + delay;
   const tone = audio.createOscillator(), volume = audio.createGain();
   tone.frequency.value = [220, 520, 1300][Math.floor(neuron / PER_TYPE)];

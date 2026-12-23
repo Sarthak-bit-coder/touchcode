@@ -18,6 +18,9 @@ NeuroAI Hackathon entry. Due December 27, 2026, 8:45 PM Pacific.
 - `src/experiment.ts`: runs every seed and writes the results
 - `src/recording.ts`: reads sensor recordings (`time_s,force` CSV)
 - `public/ability_hand_recorder.py`: records touch from a PSYONIC Ability Hand
+- `src/material.ts`: paints a texture as a lit block. Only its front edge is what the neurons feel
+- `src/feel.ts`: the hum and the phone buzz
+- `cad/`: the finger model (build123d) and its renderer. They make `src/finger.webp`; the socket and outline sizes are shared with `src/canvas.ts`
 - `src/sections/`: one file per page section; `src/canvas.ts` holds shared drawing
 - `e2e/`: browser tests
 - `src/main.ts`, `src/style.css`, `index.html`: the page
@@ -27,7 +30,7 @@ Node runs the TypeScript directly, so imports end in `.ts` and there are no enum
 ## Science rules
 - Every result shown on the site comes from `public/results.json`.
 - Textures are always "simulated", never measurements of real materials.
-- Never tune textures, neurons or training to make a readout win. Neuron settings were frozen before the first experiment. If one must change, say so in the README.
+- Never tune textures, neurons or training to make a readout win. Neuron settings were frozen before the first experiment. If one must change, say so in the README. The everyday materials were committed before their one experiment run (December 22, 2026).
 - Mark each parameter "from a source" (with the link) or "chosen by us".
 - The hand recorder must only read. Never add a movement command, and keep the "not tried on a real hand" and "never on a hand someone is wearing" warnings.
 - Speeds the page's AI practiced on are not "new speeds". Only the experiment tests those.

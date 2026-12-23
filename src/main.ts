@@ -1,6 +1,8 @@
 import './style.css';
 import { click, isOn, setSound } from './audio.ts';
-import { $, begin, calm, drawFinger, drawRaster, drawSurface, restOn } from './canvas.ts';
+import { $, begin, calm, drawFinger, drawRaster, restOn } from './canvas.ts';
+import { feelSurface, isFeeling, quiet, setFeeling } from './feel.ts';
+import { BUMP, edge, paint } from './material.ts';
 import model from './model.json';
 import { predict } from './nn/network.ts';
 import { initDraw } from './sections/draw.ts';
@@ -20,9 +22,9 @@ import { height, makeTexture, TEXTURES, type Texture } from './sim/textures.ts';
 const SLOW = 8; // the page runs this many times slower than real touch
 const MAX_SPEED = 200; // mm/s
 const TURN = 0.012; // simulated seconds to change direction, about 0.1 s on screen
-const MORPH = 0.35; // seconds for one surface to become the next
+const FADE = 0.35; // seconds for one surface to become the next
 const stage = $<HTMLCanvasElement>('stage'), raster = $<HTMLCanvasElement>('raster'), cardRaster = $<HTMLCanvasElement>('cardRaster');
-const textureInput = $<HTMLSelectElement>('texture');
+const textures = $('texture');
 const forceInput = $<HTMLInputElement>('force'), speedInput = $<HTMLInputElement>('speed');
 
 // ---- State ----
@@ -32,8 +34,9 @@ const trains: Train[] = finger.map(() => ({ t: [], x: [] }));
 const skin: { t: number; s: number }[] = [];
 let kind = 0, force = 1, steadySpeed = 80;
 let texture: Texture;
-let before: Texture | undefined; // the surface being replaced, while it changes shape
-let morph = 1; // 0 = still the old surface, 1 = fully the new one
+let block: { canvas: HTMLCanvasElement; of: Texture; size: string } | undefined; // the painted surface
+let before: HTMLCanvasElement | undefined; // the surface being replaced, while it fades
+let fade = 1; // 0 = still the old surface, 1 = fully the new one
 let tipY: number | undefined; // drawn height of the fingertip, px
 let steady = !calm.matches;
 let heading = 1; // steady scan direction
@@ -42,6 +45,7 @@ let at = 8, target = 8; // finger position and where the hand wants it, mm
 let velocity = 0; // mm/s, negative when moving left
 let only: NeuronType | undefined; // show one neuron type in the second raster
 
+const DEPTH = 84; // px of the surface's top in view
 const span = () => (stage.clientWidth < 600 ? 14 : 28); // mm of surface on screen
 
 // ---- Simulation ----
@@ -86,22 +90,26 @@ function advance(steps: number, sound = true) {
 // ---- Drawing ----
 function drawStage(real: number) {
   const { g, w, h } = begin(stage);
-  const scale = w / span(), top = h * 0.7;
-  morph = Math.min(1, morph + real / MORPH);
-  const blend = 1 - (1 - morph) ** 4; // quick start, soft landing
-  const surface = (px: number) => {
-    const h = height(texture, px / scale);
-    return top - 9 * (before && morph < 1 ? h * blend + height(before, px / scale) * (1 - blend) : h);
-  };
+  const scale = w / span(), top = h * 0.76, size = `${w} ${h} ${devicePixelRatio}`;
+  if (block?.of !== texture || block.size !== size) { // painting is slow, so only when something changed
+    before = block?.size === size ? block.canvas : undefined;
+    fade = before && !calm.matches ? 0 : 1;
+    block = { canvas: paint(kind, texture, w, h, scale, top, DEPTH), of: texture, size };
+  }
+  fade = Math.min(1, fade + real / FADE);
+  if (before && fade < 1) g.drawImage(before, 0, 0, w, h);
+  g.globalAlpha = fade;
+  g.drawImage(block.canvas, 0, 0, w, h);
+  g.globalAlpha = 1;
   const x = at * scale;
-  const half = 56;
 
-  let y = restOn(surface, x, half);
+  let y = restOn((px) => edge(texture, top, px / scale), x);
   y += force * 7; // pressing harder sinks the skin
   tipY = tipY === undefined ? y : tipY + (y - tipY) * (1 - Math.exp(-real / 0.065)); // soft skin smooths the ride
   y = tipY;
-  drawSurface(g, w, h, surface);
-  drawFinger(g, x, y, half, trains, time);
+  // While feeling, the finger also shakes with the skin, drawn at the size of the bumps.
+  if (isFeeling() && !calm.matches && Math.abs(velocity) > 3) y -= (skin.at(-1)?.s ?? 0) * BUMP * 0.3;
+  drawFinger(g, x, y, trains, time);
 }
 
 // ---- AI guess ----
@@ -140,11 +148,9 @@ function feel() {
 
 function setTexture(next: number) {
   kind = next;
-  before = texture;
-  morph = calm.matches ? 1 : 0;
   if (calm.matches) tipY = undefined; // land at once, no settling
   texture = makeTexture(kind, makeRng(90_000_000 + kind)); // a surface the network never trained on
-  textureInput.value = String(kind);
+  textures.querySelectorAll('input')[kind].checked = true;
   raster.setAttribute('aria-label', `Live skin vibration and spikes from 8 SA1, 8 RA and 8 PC model neurons touching ${TEXTURES[kind].name.toLowerCase()}.`);
   feel();
 }
@@ -155,9 +161,10 @@ function sync() {
   $('forceOut').textContent = force.toFixed(2);
   $('speedOut').textContent = `${steadySpeed} mm/s`;
   $('steady').setAttribute('aria-pressed', String(steady));
+  $('feel').setAttribute('aria-pressed', String(isFeeling()));
 }
 
-/** The link remembers texture, speed and force: #twill-80-100 means 80 mm/s at force 1.00. */
+/** The link remembers texture, speed and force: #denim-80-100 means 80 mm/s at force 1.00. */
 function save() {
   sync();
   history.replaceState(null, '', `#${TEXTURES[kind].id}-${steadySpeed}-${Math.round(force * 100)}`);
@@ -174,12 +181,14 @@ function load() {
   sync();
 }
 
-textureInput.innerHTML = TEXTURES.map((t, i) => `<option value="${i}">${t.name}</option>`).join('');
-textureInput.onchange = () => { setTexture(+textureInput.value); save(); };
+textures.insertAdjacentHTML('beforeend', TEXTURES.map((t, i) => `<label><input type="radio" name="texture" value="${i}"><span></span>${t.name}</label>`).join(''));
+textures.querySelectorAll('span').forEach((swatch, i) => swatch.append(paint(i, makeTexture(i, makeRng(90_000_000 + i)), 132, 84, 20, 84, 96, 0, 3.5)));
+textures.onchange = (e) => { setTexture(+(e.target as HTMLInputElement).value); save(); };
 $('random').onclick = () => { setTexture((kind + 1 + Math.floor(Math.random() * (TEXTURES.length - 1))) % TEXTURES.length); save(); };
 forceInput.oninput = () => { force = +forceInput.value; save(); };
 speedInput.oninput = () => { steadySpeed = +speedInput.value; steady = true; save(); };
 $('steady').onclick = () => { steady = !steady; target = at; sync(); };
+$('feel').onclick = async () => { await setFeeling(!isFeeling()); sync(); };
 $('sound').onclick = async () => {
   await setSound(!isOn());
   $('sound').setAttribute('aria-pressed', String(isOn()));
@@ -216,6 +225,7 @@ const seen = new Set<Element>();
 const watcher = new IntersectionObserver((entries) => {
   const wasIdle = seen.size === 0;
   for (const e of entries) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target);
+  if (!seen.has(stage)) quiet();
   if (wasIdle && seen.size) { last = performance.now(); requestAnimationFrame(frame); }
 });
 let last = performance.now(), sinceGuess = 0, owed = 0;
@@ -232,7 +242,10 @@ function frame(now: number) {
   const resting = calm.matches && !steady && Math.abs(target - at) < 0.05;
   if (steps > 0 && !resting) advance(steps);
   if (resting) velocity = 0;
-  if (seen.has(stage)) drawStage(real);
+  if (seen.has(stage)) {
+    drawStage(real);
+    feelSurface(texture, at, velocity, force, SLOW);
+  }
   if (seen.has(raster)) drawRaster(raster, trains, time, skin);
   if (seen.has(cardRaster)) drawRaster(cardRaster, trains, time, [], only);
   sinceGuess += real;
@@ -243,3 +256,4 @@ function frame(now: number) {
   requestAnimationFrame(frame);
 }
 [stage, raster, cardRaster].forEach((canvas) => watcher.observe(canvas));
+document.addEventListener('visibilitychange', () => { if (document.hidden) quiet(); });

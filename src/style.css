@@ -19,7 +19,7 @@ header { padding-block: 56px 20px; }
 header .lead { max-width: 56ch; margin: 18px 0 22px; }
 canvas { display: block; width: 100%; }
 [hidden] { display: none !important; }
-#stage { height: 280px; background: #e9ece7; cursor: grab; touch-action: pan-y; }
+#stage { height: 340px; background: #e9ece7; cursor: grab; touch-action: pan-y; }
 #stage:active { cursor: grabbing; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 #stage:focus-visible { outline-offset: -5px; }
@@ -70,7 +70,7 @@ nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
 /* Home */
 .button { display: inline-flex; align-items: center; text-decoration: none; }
 #story ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
-#story canvas, #homeBox { height: 250px; background: #e9ece7; border-radius: 6px; }
+#story canvas, #homeBox { height: 270px; background: #e9ece7; border-radius: 6px; }
 #homeSpikes { border: 14px solid #e9ece7; }
 #homeBox { display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 24px; background: var(--ink); color: #fff; }
 #homeBox strong { font: 700 clamp(28px, 3vw, 38px)/1.05 Familjen, system-ui, sans-serif; }
@@ -169,7 +169,7 @@ progress { height: 14px; flex: 1 1 200px; max-width: 420px; accent-color: var(--
   #flow p + p::before, #flow div p::before { right: auto; left: 28px; top: auto; bottom: 100%; width: 0; height: 24px; border: 0; border-left: 2px solid var(--ink); }
   #flow div { grid-template-columns: 1fr 1fr; }
   #flow div::before, #flow div::after { display: none; }
-  #story canvas { height: 210px; }
+  #story canvas { height: 250px; }
   #homeBox { height: 150px; }
   #reveal { min-height: 0; }
 }
@@ -185,3 +185,20 @@ progress { height: 14px; flex: 1 1 200px; max-width: 420px; accent-color: var(--
 @media (max-width: 760px) { .files li { grid-template-columns: minmax(0, 1fr); } }
 #useFile::file-selector-button { font: inherit; font-weight: 700; min-height: 44px; margin-right: 12px; padding: 0 14px; border: 1.5px solid var(--ink); border-radius: 6px; background: #fff; color: var(--ink); cursor: pointer; }
 #more th, #more td { padding-right: 32px; }
+
+/* Materials and feel */
+#texture { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; border: 0; margin: 0 0 20px; padding: 0; }
+#texture legend { font-weight: 700; padding: 0; margin-bottom: 8px; }
+#texture label { display: block; position: relative; font-size: 15px; line-height: 1.25; cursor: pointer; }
+#texture input { position: absolute; inset: 0; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+#texture span { display: block; margin-bottom: 6px; border-radius: 6px; overflow: hidden; background: #e9ece7; outline: 1.5px solid #d5d9d4; }
+#texture span canvas { height: auto; }
+#texture label:hover span { outline-color: var(--line); }
+#texture :checked + span { outline: 3px solid var(--ink); }
+#texture :focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
+#feelNote { flex: 1 1 100%; margin: 0; max-width: 78ch; }
+@media (max-width: 760px) { #texture { grid-template-columns: repeat(4, minmax(0, 1fr)); } #texture label { font-size: 14px; } }
+#feel { background: var(--finger); padding-inline: 28px; }
+#feel:hover { background: #ffd34f; }
+#feel[aria-pressed='true'], #feel[aria-pressed='true']:hover { background: var(--ink); color: #fff; }
+@media (max-width: 760px) { #feel { flex: 1 1 100%; } }

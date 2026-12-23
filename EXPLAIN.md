@@ -1,7 +1,7 @@
 # Twelve questions a judge might ask
 
 1. **What does it do?** A simulated finger slides over a simulated surface, model neurons turn the shaking into spikes, and an AI names the surface from the spikes. (`src/main.ts`)
-2. **Is the data real?** No. The surfaces and neurons are formulas, not measurements. The results are real outputs of that simulation. (`src/sim/textures.ts`)
+2. **Is the data real?** No. The surfaces and neurons are formulas, not measurements. Names like corduroy and brick say what each formula imitates. The results are real outputs of that simulation. (`src/sim/textures.ts`)
 3. **How does a surface become a vibration?** Finger speed times ridges per millimeter gives shakes per second. Two ridges per mm at 80 mm/s is 160 shakes per second. (`src/sim/scan.ts`)
 4. **What are SA1, RA and PC?** Three kinds of touch neuron. In our model SA1 responds to slow pressing, RA to flutter and PC to fast vibration. (`src/sim/neurons.ts`)
 5. **How does a model neuron fire?** It charges up as the skin pushes, leaks a little all the time, and fires when it is full. This is called leaky integrate-and-fire. (`src/sim/neurons.ts`)

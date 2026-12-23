@@ -1,12 +1,18 @@
+import art from './finger.webp';
 import { PER_TYPE, TYPES, type NeuronType } from './sim/neurons.ts';
 import { WINDOW, type Train } from './sim/scan.ts';
 
 export const COLORS: Record<NeuronType, string> = { SA1: '#0060a8', RA: '#b84300', PC: '#007a5e' };
+const LIT: Record<NeuronType, string> = { SA1: '#4db2ff', RA: '#ff8a3d', PC: '#2fe0ae' }; // the same three hues, bright enough for the dark finger
 export const INK = '#16191d', PAPER = '#f7f8f6', YELLOW = '#ffc61a', QUIET = '#555b63';
 
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');
 export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 export const percent = (v: number) => `${Math.round(v * 100)}%`;
+
+const picture = new Image();
+picture.src = art;
+const ready = Promise.all([document.fonts.ready, picture.decode()]);
 
 /** Clear a canvas and match it to the screen's pixels. */
 export function begin(canvas: HTMLCanvasElement) {
@@ -22,10 +28,10 @@ export function begin(canvas: HTMLCanvasElement) {
   return { g, w, h };
 }
 
-/** Call `draw` now and whenever the canvas changes size. */
+/** Call `draw` once the fonts and the finger are loaded, and whenever the canvas changes size. */
 export function onResize(canvas: HTMLElement, draw: () => void) {
   new ResizeObserver(draw).observe(canvas);
-  document.fonts.ready.then(draw);
+  ready.then(draw);
 }
 
 /** Spike raster: one row per neuron, one mark per spike, for the half second ending at `now`. */
@@ -60,52 +66,44 @@ export function drawRaster(canvas: HTMLCanvasElement, trains: Train[], now: numb
   g.fillText('Half a second of touch', left, h - 9);
 }
 
+const MM = 7; // px on the page for each mm of the finger model in cad/fingertip.py
+const HALF = 8 * MM; // half the finger's width
+
 /** Where a round fingertip rests: bumps lift it less the further they are from its center. */
-export function restOn(surface: (px: number) => number, x: number, half: number) {
+export function restOn(surface: (px: number) => number, x: number, half = HALF) {
   let y = Infinity;
   for (let d = -half; d <= half; d += 2) y = Math.min(y, surface(x + d) + (0.2 * d * d) / half + half * (d / half) ** 8);
   return y;
 }
 
-export function drawSurface(g: CanvasRenderingContext2D, w: number, h: number, surface: (px: number) => number) {
-  g.fillStyle = INK;
-  g.beginPath();
-  g.moveTo(0, h);
-  for (let px = 0; px <= w; px++) g.lineTo(px, surface(px));
-  g.lineTo(w, h);
-  g.fill();
-}
-
 /** The fingertip, with one light per neuron type that glows as more of its neurons fire. Draw it after the surface. */
-export function drawFinger(g: CanvasRenderingContext2D, x: number, y: number, half: number, trains: Train[], now: number) {
-  g.fillStyle = YELLOW;
-  g.strokeStyle = INK;
-  g.lineWidth = 3;
+export function drawFinger(g: CanvasRenderingContext2D, x: number, y: number, trains: Train[], now: number) {
+  const shadow = g.createRadialGradient(0, 0, 0, 0, 0, HALF * 1.15);
+  shadow.addColorStop(0, 'rgb(10 12 14 / 0.6)');
+  shadow.addColorStop(1, 'rgb(10 12 14 / 0)');
+  g.save();
+  g.translate(x + 8, y - 8);
+  g.scale(1, 0.3); // lies flat on the surface, behind the tip
+  g.fillStyle = shadow;
   g.beginPath();
-  g.moveTo(x - half, -10);
-  g.lineTo(x - half, y - half * 1.1);
-  g.bezierCurveTo(x - half, y - half * 0.2, x - half * 0.6, y, x, y);
-  g.bezierCurveTo(x + half * 0.6, y, x + half, y - half * 0.2, x + half, y - half * 1.1);
-  g.lineTo(x + half, -10);
+  g.arc(0, 0, HALF * 1.15, Math.PI, 0);
   g.fill();
-  g.stroke();
-  g.font = '700 15px Atkinson, sans-serif';
+  g.restore();
+  g.drawImage(picture, x - 8.5 * MM, y - 46 * MM, 17 * MM, 46.5 * MM); // BOX in cad/render.mjs
+  g.font = '700 14px Atkinson, sans-serif';
   TYPES.forEach((type, row) => {
     const group = trains.slice(row * PER_TYPE, (row + 1) * PER_TYPE);
-    const glow = group.reduce((a, train) => a + Math.exp(-(now - (train.t.findLast((t) => t <= now) ?? -1)) / 0.02), 0) / PER_TYPE;
-    const cx = x - half * 0.4, cy = y - half * 0.62 - row * 25;
+    const glow = Math.min(1, 1.3 * group.reduce((a, train) => a + Math.exp(-(now - (train.t.findLast((t) => t <= now) ?? -1)) / 0.02), 0) / PER_TYPE);
+    const cx = x - 3.2 * MM, cy = y - (13 + 3.2 * row) * MM; // the sockets in cad/fingertip.py
     g.beginPath();
-    g.arc(cx, cy, 8, 0, 7);
-    g.fillStyle = PAPER;
+    g.arc(cx, cy, 1.2 * MM, 0, 7);
+    g.fillStyle = '#5d656e';
     g.fill();
-    g.globalAlpha = Math.min(1, glow * 1.3);
-    g.fillStyle = COLORS[type];
+    g.globalAlpha = glow;
+    g.fillStyle = LIT[type];
     g.fill();
     g.globalAlpha = 1;
-    g.lineWidth = 2;
-    g.strokeStyle = INK;
-    g.stroke();
-    g.fillStyle = INK;
+    g.fillStyle = '#fff';
     g.fillText(type, cx + 15, cy + 1);
   });
 }

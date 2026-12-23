@@ -24,8 +24,8 @@ for (const [name, viewport] of Object.entries(sizes)) {
 
 test('dragging the finger over a new texture updates the guess', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#guess li').first()).toContainText('Fine grating');
-  await page.selectOption('#texture', { label: 'Raised dots' });
+  await expect(page.locator('#guess li').first()).toContainText('Corduroy');
+  await page.getByRole('radio', { name: 'Brick' }).check({ force: true }); // the picture covers the round button
   await page.locator('#stage').scrollIntoViewIfNeeded();
   await page.waitForTimeout(600); // smooth scrolling
   const box = (await page.locator('#stage').boundingBox())!;
@@ -33,7 +33,7 @@ test('dragging the finger over a new texture updates the guess', async ({ page }
   await page.mouse.down();
   for (let i = 0; i < 40; i++) await page.mouse.move(box.x + 200 + i * 18, box.y + 100, { steps: 2 });
   await expect(page.locator('#steady')).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.locator('#guess li').first()).toContainText('Raised dots');
+  await expect(page.locator('#guess li').first()).toContainText('Brick');
   await page.mouse.up();
 });
 
@@ -48,11 +48,11 @@ test('arrow keys move the finger', async ({ page }) => {
 });
 
 test('a link restores the view, and the menu does not change it', async ({ page }) => {
-  await page.goto('/#twill-120-125');
+  await page.goto('/#denim-120-125');
   await expect(page.locator('#speedOut')).toHaveText('120 mm/s');
   await expect(page.locator('#forceOut')).toHaveText('1.25');
   await page.getByRole('link', { name: 'Results', exact: true }).click();
-  await expect(page.locator('#texture')).toHaveValue('3');
+  await expect(page.getByRole('radio', { name: 'Denim' })).toBeChecked();
   await expect(page.locator('#results')).toBeInViewport();
 });
 
@@ -102,7 +102,7 @@ test('drawing a surface gives an answer and a reason', async ({ page }) => {
   await expect(page.locator('#feels')).toContainText('Feels most like');
   expect(await page.locator('#reason').textContent()).not.toBe(before);
   await page.locator('#padClear').click();
-  await expect(page.locator('#feels')).toContainText('nearly smooth');
+  await expect(page.locator('#feels')).toContainText('paper');
 });
 
 test('with reduced motion nothing moves until asked', async ({ browser }) => {
@@ -149,15 +149,15 @@ test('the home page explains the app, answers live and can be paused', async ({ 
 test('a sensor recording is read, and a bad one is explained', async ({ page }) => {
   await page.goto('/');
   await page.locator('#useSample').click();
-  await expect(page.locator('#useAnswer')).toContainText('weave');
+  await expect(page.locator('#useAnswer')).toContainText('denim');
   await expect(page.locator('#useRaster')).toBeVisible();
   const choose = (name: string, text: string) => page.locator('#useFile').setInputFiles({ name, mimeType: 'text/csv', buffer: Buffer.from(text) });
   await choose('bad.csv', 'time_s,force\n0,1\n0.001,<img src=x onerror=alert(1)>\n');
   await expect(page.locator('#useWhy')).toContainText('Line 3');
   await expect(page.locator('#useRaster')).toBeHidden();
-  const wave = Array.from({ length: 1000 }, (_, i) => `${i / 1000},${Math.sin(2 * Math.PI * 160 * i / 1000)}`).join('\n'); // ridges 0.5 mm apart at 80 mm/s
+  const wave = Array.from({ length: 1000 }, (_, i) => `${i / 1000},${Math.sin(2 * Math.PI * 36 * i / 1000)}`).join('\n'); // ridges 2.2 mm apart at 80 mm/s
   await choose('ridges.csv', wave);
-  await expect(page.locator('#useAnswer')).toContainText('fine grating');
+  await expect(page.locator('#useAnswer')).toContainText('corduroy');
   await expect(page.locator('#useWhy')).toContainText('ridges.csv: 1,000 readings');
   await page.locator('#useSpeed').fill('500');
   await page.locator('#useSpeed').blur();
@@ -182,11 +182,11 @@ test('rapid random clicking never breaks the page', async ({ page }) => {
     let s = 5; // seeded, so a failure repeats
     const next = (n: number) => (s = (s * 48271) % 2147483647) % n;
     for (let i = 0; i < 300; i++) {
-      const all = [...document.querySelectorAll<HTMLElement>('button:not(:disabled):not(#sound):not(#listen):not(#share):not(#runLive), select, input[type=range]')].filter((e) => e.offsetParent);
+      const all = [...document.querySelectorAll<HTMLElement>('button:not(:disabled):not(#sound):not(#feel):not(#listen):not(#share):not(#runLive), select, input[type=range], input[type=radio]')].filter((e) => e.offsetParent);
       const e = all[next(all.length)];
       if (e instanceof HTMLSelectElement) e.selectedIndex = next(e.length);
-      if (e instanceof HTMLInputElement) e.value = String(+e.min + (next(101) / 100) * (+e.max - +e.min));
-      if (e instanceof HTMLButtonElement) e.click();
+      if (e instanceof HTMLInputElement && e.type === 'range') e.value = String(+e.min + (next(101) / 100) * (+e.max - +e.min));
+      if (e instanceof HTMLButtonElement || (e as HTMLInputElement).type === 'radio') e.click();
       else for (const type of ['input', 'change']) e.dispatchEvent(new Event(type, { bubbles: true }));
       if (i % 10 === 0) await new Promise(requestAnimationFrame);
     }
@@ -194,3 +194,23 @@ test('rapid random clicking never breaks the page', async ({ page }) => {
   await expect(page.locator('#guess li').first()).toContainText('%');
   await expect(page.locator('#round')).toContainText('of 5');
 }); // the check after every test fails on any page error
+
+test('Feel it buzzes and hums while the finger moves, and stops when it leaves the screen', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { buzzes: number[][] };
+    w.buzzes = [];
+    navigator.vibrate = (p) => { w.buzzes.push([p].flat() as number[]); return true; };
+  });
+  await page.goto('/#brick-120-100');
+  const buzzes = () => page.evaluate(() => (window as unknown as { buzzes: number[][] }).buzzes);
+  await page.locator('#stage').scrollIntoViewIfNeeded();
+  expect(await buzzes()).toEqual([]); // never before a click
+  await page.locator('#feel').click();
+  await expect(page.locator('#feel')).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(async () => (await buzzes()).filter((p) => p.length > 1).length).toBeGreaterThan(2);
+  await page.locator('#how').scrollIntoViewIfNeeded();
+  await expect.poll(async () => (await buzzes()).at(-1)).toEqual([0]);
+  const quiet = (await buzzes()).length;
+  await page.waitForTimeout(700);
+  expect((await buzzes()).length).toBe(quiet);
+});

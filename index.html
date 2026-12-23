@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TouchCode</title>
-<meta name="claude:search" content="An interactive science exhibit about a simulated bionic fingertip. The home page shows how touch becomes nerve signals that an AI reads, and how data helps it. Drag the finger over textures, watch and hear model touch neurons (SA1, RA, PC) fire spikes, play a guessing game against a small neural network, see why finger speed breaks the code, explore experiment charts, and draw your own surface. Test a touch sensor recording, and download the AI and a small recording program for the PSYONIC Ability Hand. Off-white, museum-style page with a black surface and a yellow fingertip.">
+<meta name="claude:search" content="An interactive science exhibit about a simulated bionic fingertip. The home page shows how touch becomes nerve signals that an AI reads, and how data helps it. Choose a simulated everyday material (corduroy, denim, knit, wood grain, brick, sandpaper, mosaic tile, paper), slide a robot fingertip across it at any speed, and feel the vibration as a hum or a phone buzz. Watch and hear model touch neurons (SA1, RA, PC) fire spikes, play a guessing game against a small neural network, see why finger speed breaks the code, explore experiment charts, and draw your own surface. Test a touch sensor recording, and download the AI and a small recording program for the PSYONIC Ability Hand. Off-white, museum-style page with lit blocks of material and a dark robot finger with a yellow rubber tip.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/src/style.css">
 </head>
@@ -26,7 +26,7 @@
   <section id="story" aria-label="How TouchCode works, in three steps">
     <ol>
       <li>
-        <canvas id="homeFinger" role="img" aria-label="A yellow fingertip sliding over a ridged black surface."></canvas>
+        <canvas id="homeFinger" role="img" aria-label="A robot finger with a yellow rubber tip sliding over a block of simulated material."></canvas>
         <h2>The finger touches</h2>
         <p>Every surface has its own bumps, so sliding over it makes the skin shake in its own pattern.</p>
       </li>
@@ -65,18 +65,20 @@
 
   <section id="touch" aria-labelledby="touchTitle">
     <h2 id="touchTitle">Touch it yourself</h2>
-    <p class="lead">Drag the finger. Its nerves talk. An AI listens.</p>
+    <p class="lead">Pick a material, slide the finger across it, and feel it shake. An AI names it from the nerve signals alone.</p>
+    <fieldset id="texture"><legend>Material (simulated)</legend></fieldset>
   </section>
   <canvas id="stage" tabindex="0" role="slider" aria-label="Fingertip position on the surface, in millimeters" aria-describedby="help" aria-valuemin="0"></canvas>
   <p id="help"><strong id="state"></strong> <span>Drag the finger, or select it and use the left and right arrow keys. Everything here runs 8 times slower than real touch, so you can see each spike.</span></p>
 
   <form id="controls">
-    <label>Texture <select id="texture"></select></label>
-    <button type="button" id="random">Random texture</button>
-    <label>Force <output id="forceOut"></output><input id="force" type="range" min="0.5" max="1.5" step="0.05"></label>
+    <button type="button" id="feel" aria-pressed="false" aria-describedby="feelNote">Feel it</button>
     <label>Speed <output id="speedOut"></output><input id="speed" type="range" min="20" max="200" step="5"></label>
+    <label>Force <output id="forceOut"></output><input id="force" type="range" min="0.5" max="1.5" step="0.05"></label>
     <button type="button" id="steady" aria-pressed="false">Steady scan</button>
     <button type="button" id="sound" aria-pressed="false">Hear the neurons</button>
+    <button type="button" id="random">Surprise me</button>
+    <p class="note" id="feelNote"><strong>Feel it</strong> plays the vibration as a hum, raised to 6 times its real pitch so small speakers can play it. Android phones in Chrome can also buzz once for each bump. iPhone browsers do not offer buzzing to web pages.</p>
   </form>
 
   <div class="columns">
@@ -225,7 +227,7 @@
       <li><a href="./touchcode-ai.json" download>Trained AI</a> The network and how to feed it</li>
       <li><a href="./results.json" download>Experiment results</a> Every score on this page</li>
       <li><a href="./sample-spikes.csv" download>Sample spikes</a> Simulated spikes for all eight textures</li>
-      <li><a href="./sample-touch.csv" download>Sample recording</a> One simulated second on a weave</li>
+      <li><a href="./sample-touch.csv" download>Sample recording</a> One simulated second on denim</li>
     </ul>
   </section>
 
@@ -233,7 +235,7 @@
     <h2 id="howTitle">How it works</h2>
     <p class="lead">Everything on this page is calculated in your browser from formulas, with no outside AI service. The only recordings are ones you choose to open.</p>
     <ol class="steps">
-      <li><strong>Surface.</strong> Each texture is a sum of waves with random variation, so no two samples match.</li>
+      <li><strong>Surface.</strong> Each material is a sum of waves with random variation, so no two samples match.</li>
       <li><strong>Vibration.</strong> Sliding at speed v turns height h(x) into skin movement over time: force × h(v × t), plus a little noise, 4,000 times a second.</li>
       <li><strong>Spikes.</strong> 24 model neurons, 8 of each type, filter that movement. Each one charges up, leaks, and fires when it reaches its limit.</li>
       <li><strong>Reading.</strong> The AI gets half a second of spikes in one of three forms: how many, their rhythm per second, or their rhythm per millimeter.</li>
@@ -243,7 +245,10 @@
     <div class="scroll" tabindex="0" role="region" aria-label="Settings table"><table>
       <thead><tr><th scope="col">Setting</th><th scope="col">Value</th><th scope="col">Where from</th></tr></thead>
       <tbody>
-        <tr><td>Textures and their variation</td><td>8 kinds, detail up to 4.5 waves per mm</td><td>Chosen by us</td></tr>
+        <tr><td>Textures and their variation</td><td>8 everyday materials, detail up to 4.5 waves per mm</td><td>Chosen by us</td></tr>
+        <tr><td>Colors and shapes behind the front edge of a material</td><td>Decoration, not felt by the neurons</td><td>Chosen by us</td></tr>
+        <tr><td>Feel it: pitch of the hum</td><td>6 times the real vibration</td><td>Chosen by us</td></tr>
+        <tr><td>Feel it: phone buzz</td><td>On while the finger climbs more than 0.5 ÷ force in 0.25 mm</td><td>Chosen by us</td></tr>
         <tr><td>SA1 filter</td><td>Below 45 Hz</td><td>Chosen by us</td></tr>
         <tr><td>RA filter</td><td>15 to 60 Hz</td><td>Chosen by us</td></tr>
         <tr><td>PC filter</td><td>150 to 400 Hz</td><td>Chosen by us</td></tr>
@@ -259,8 +264,8 @@
     </table></div>
     <h3>Limits</h3>
     <ul class="plain">
-      <li>The textures and neurons are simplified models, not recordings from real materials or people.</li>
-      <li>Recordings are scaled to a standard bump height, because sensor units differ. That hides how rough a surface is, so a recording can never be judged nearly smooth.</li>
+      <li>The textures and neurons are simplified models, not recordings from real materials or people. A name like brick says what the formula imitates.</li>
+      <li>Recordings are scaled to a standard bump height, because sensor units differ. That hides how rough a surface is, so do not expect paper, our only nearly smooth texture, as an answer.</li>
       <li>The correction assumes the finger's speed is known exactly.</li>
       <li>All 24 neurons feel the same point, so the model has no picture of the surface across the skin.</li>
       <li>Our SA1 neurons change rhythm on coarse textures but do not fire more, which real ones may do.</li>
