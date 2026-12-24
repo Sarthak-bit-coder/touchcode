@@ -20,7 +20,7 @@ NeuroAI Hackathon entry. Due December 27, 2026, 8:45 PM Pacific.
 - `public/ability_hand_recorder.py`: records touch from a PSYONIC Ability Hand
 - `src/material.ts`: paints a texture as a lit block. Only its front edge is what the neurons feel
 - `src/feel.ts`: the hum and the phone buzz
-- `cad/`: the finger model (build123d) and its renderer. They make `src/finger.webp`; the socket and outline sizes are shared with `src/canvas.ts`
+- `cad/`: the finger model (build123d) and its renderer. They make `src/finger.webp` and `public/touchcode-finger.glb` (shown by `src/sections/finger3d.ts`); the socket and outline sizes are shared with `src/canvas.ts`
 - `src/sections/`: one file per page section; `src/canvas.ts` holds shared drawing
 - `e2e/`: browser tests
 - `src/main.ts`, `src/style.css`, `index.html`: the page
@@ -35,6 +35,7 @@ Node runs the TypeScript directly, so imports end in `.ts` and there are no enum
 - The hand recorder must only read. Never add a movement command, and keep the "not tried on a real hand" and "never on a hand someone is wearing" warnings.
 - Speeds the page's AI practiced on are not "new speeds". Only the experiment tests those.
 - Never claim the stimulation output was tested on people or is safe.
+- What SA1, RA and PC do comes from OpenStax Biology 2e section 36.2 and Wikipedia's Mechanoreceptor page, both opened December 22, 2026.
 - Read in full: Oddo 2016. Abstract only: Weber 2013, Mackevicius 2012, George 2019. Check any detail from those three against the full text before putting it on the site.
 
 ## Milestones

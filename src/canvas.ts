@@ -3,7 +3,7 @@ import { PER_TYPE, TYPES, type NeuronType } from './sim/neurons.ts';
 import { WINDOW, type Train } from './sim/scan.ts';
 
 export const COLORS: Record<NeuronType, string> = { SA1: '#0060a8', RA: '#b84300', PC: '#007a5e' };
-const LIT: Record<NeuronType, string> = { SA1: '#4db2ff', RA: '#ff8a3d', PC: '#2fe0ae' }; // the same three hues, bright enough for the dark finger
+export const LIT: Record<NeuronType, string> = { SA1: '#4db2ff', RA: '#ff8a3d', PC: '#2fe0ae' }; // the same three hues, bright enough for the dark finger
 export const INK = '#16191d', PAPER = '#f7f8f6', YELLOW = '#ffc61a', QUIET = '#555b63';
 
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -97,6 +97,12 @@ export function drawBlock(g: CanvasRenderingContext2D, block: HTMLCanvasElement,
   for (let d = -reach; d < reach; d += 2) part(x + d, x + d + 3, dent * (0.5 + 0.5 * Math.cos((Math.PI * (d + 1)) / reach))); // 1 px of overlap hides the seams
 }
 
+/** How brightly a type's light glows, 0 to 1: more of its 8 neurons firing just now means brighter. */
+export function glow(trains: Train[], type: NeuronType, now: number) {
+  const row = TYPES.indexOf(type), group = trains.slice(row * PER_TYPE, (row + 1) * PER_TYPE);
+  return Math.min(1, 1.3 * group.reduce((a, train) => a + Math.exp(-(now - (train.t.findLast((t) => t <= now) ?? -1)) / 0.02), 0) / PER_TYPE);
+}
+
 /** The fingertip, with one light per neuron type that glows as more of its neurons fire. Draw it after the surface. */
 export function drawFinger(g: CanvasRenderingContext2D, x: number, y: number, trains: Train[], now: number, lean = 0) {
   const shadow = g.createRadialGradient(0, 0, 0, 0, 0, HALF * 1.15);
@@ -117,14 +123,12 @@ export function drawFinger(g: CanvasRenderingContext2D, x: number, y: number, tr
   g.drawImage(picture, x - 8.5 * MM, y - 46 * MM, 17 * MM, 46.5 * MM); // BOX in cad/render.mjs
   g.font = '700 14px Atkinson, sans-serif';
   TYPES.forEach((type, row) => {
-    const group = trains.slice(row * PER_TYPE, (row + 1) * PER_TYPE);
-    const glow = Math.min(1, 1.3 * group.reduce((a, train) => a + Math.exp(-(now - (train.t.findLast((t) => t <= now) ?? -1)) / 0.02), 0) / PER_TYPE);
     const cx = x - 3.2 * MM, cy = y - (13 + 3.2 * row) * MM; // the sockets in cad/fingertip.py
     g.beginPath();
     g.arc(cx, cy, 1.2 * MM, 0, 7);
     g.fillStyle = '#5d656e';
     g.fill();
-    g.globalAlpha = glow;
+    g.globalAlpha = glow(trains, type, now);
     g.fillStyle = LIT[type];
     g.fill();
     g.globalAlpha = 1;

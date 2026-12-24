@@ -202,3 +202,14 @@ progress { height: 14px; flex: 1 1 200px; max-width: 420px; accent-color: var(--
 #feel:hover { background: #ffd34f; }
 #feel[aria-pressed='true'], #feel[aria-pressed='true']:hover { background: var(--ink); color: #fff; }
 @media (max-width: 760px) { #feel { flex: 1 1 100%; } }
+
+/* The finger in 3D */
+#meet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 24px 48px; align-items: center; }
+#finger3d { height: 480px; background: #e9ece7; border-radius: 6px; cursor: grab; touch-action: pan-y; }
+#finger3d:active { cursor: grabbing; }
+#meet dl { margin: 0; display: grid; gap: 24px; }
+#meet dt { font-weight: 700; }
+#meet dt strong { font: 700 26px Familjen, system-ui, sans-serif; margin-right: 8px; }
+#meet dd { margin: 4px 0 0; }
+#neurons h3 { margin-block: 48px 18px; }
+@media (max-width: 760px) { #meet { grid-template-columns: minmax(0, 1fr); } #finger3d { height: 380px; } }

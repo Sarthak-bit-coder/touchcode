@@ -6,6 +6,7 @@ import { BUMP, edge, paint, sink } from './material.ts';
 import model from './model.json';
 import { predict } from './nn/network.ts';
 import { initDraw } from './sections/draw.ts';
+import { initFinger3d } from './sections/finger3d.ts';
 import { initGame } from './sections/game.ts';
 import { initHome } from './sections/home.ts';
 import { initNerve } from './sections/nerve.ts';
@@ -23,7 +24,7 @@ const SLOW = 8; // the page runs this many times slower than real touch
 const MAX_SPEED = 200; // mm/s
 const TURN = 0.012; // simulated seconds to change direction, about 0.1 s on screen
 const FADE = 0.35; // seconds for one surface to become the next
-const stage = $<HTMLCanvasElement>('stage'), raster = $<HTMLCanvasElement>('raster'), cardRaster = $<HTMLCanvasElement>('cardRaster');
+const stage = $<HTMLCanvasElement>('stage'), raster = $<HTMLCanvasElement>('raster'), cardRaster = $<HTMLCanvasElement>('cardRaster'), model3d = $<HTMLCanvasElement>('finger3d');
 const textures = $('texture');
 const forceInput = $<HTMLInputElement>('force'), speedInput = $<HTMLInputElement>('speed');
 
@@ -211,6 +212,7 @@ sync();
 load();
 initHome();
 initNeurons((type) => { only = type; });
+const drawFinger3d = initFinger3d();
 initGame();
 initSpeed();
 initResults();
@@ -245,6 +247,7 @@ function frame(now: number) {
     feelSurface(texture, at, velocity, force, SLOW);
   }
   if (seen.has(raster)) drawRaster(raster, trains, time, skin);
+  if (seen.has(model3d)) drawFinger3d(trains, time, only, real);
   if (seen.has(cardRaster)) drawRaster(cardRaster, trains, time, [], only);
   sinceGuess += real;
   if (sinceGuess > 0.3) {
@@ -253,5 +256,5 @@ function frame(now: number) {
   }
   requestAnimationFrame(frame);
 }
-[stage, raster, cardRaster].forEach((canvas) => watcher.observe(canvas));
+[stage, raster, cardRaster, model3d].forEach((canvas) => watcher.observe(canvas));
 document.addEventListener('visibilitychange', () => { if (document.hidden) quiet(); });

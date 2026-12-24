@@ -167,7 +167,7 @@ test('a sensor recording is read, and a bad one is explained', async ({ page }) 
 test('every download is there', async ({ page }) => {
   await page.goto('/');
   const links = page.locator('#use .files a');
-  await expect(links).toHaveCount(5);
+  await expect(links).toHaveCount(6);
   for (const link of await links.all()) {
     const [file] = await Promise.all([page.waitForEvent('download'), link.click()]);
     expect(await file.failure()).toBeNull();
@@ -236,4 +236,24 @@ test('the finger rides up and down on bumps and stays level on paper', async ({ 
   };
   expect(await ride('corduroy')).toBeGreaterThan(10);
   expect(await ride('paper')).toBeLessThan(6);
+});
+
+test('the 3D finger turns by dragging and by arrow keys', async ({ page }) => {
+  await page.goto('/');
+  const finger = page.locator('#finger3d'), turned = async () => Number(await finger.getAttribute('aria-valuenow'));
+  await finger.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(600); // smooth scrolling
+  await finger.focus();
+  await page.keyboard.press('ArrowRight'); // also ends the opening turn
+  const start = await turned(), box = (await finger.boundingBox())!;
+  await page.keyboard.press('ArrowRight');
+  expect(await turned()).not.toBe(start);
+  const before = await finger.screenshot();
+  await page.mouse.move(box.x + 100, box.y + 100);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 250, box.y + 100, { steps: 5 });
+  await page.mouse.up();
+  await expect(finger).toBeVisible(); // it hides itself if the model or WebGL fails
+  await page.waitForTimeout(200);
+  expect((await finger.screenshot()).equals(before)).toBe(false);
 });

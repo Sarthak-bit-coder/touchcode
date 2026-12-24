@@ -33,7 +33,7 @@
       <li>
         <canvas id="homeSpikes" role="img" aria-label="Rows of small marks, one for each signal sent by the SA1, RA and PC neurons."></canvas>
         <h2>The nerves fire</h2>
-        <p>Model nerve cells, called neurons, turn the shaking into quick signals called spikes. Each mark is one spike, and each color is one kind of neuron.</p>
+        <p>Model nerve cells, called neurons, turn the shaking into quick signals called spikes. Each mark is one spike, and each color is one kind of neuron. <a href="#neurons">What are SA1, RA and PC?</a></p>
       </li>
       <li>
         <div id="homeBox"><strong id="homeAnswer"></strong><span id="homeSure"></span></div>
@@ -102,10 +102,22 @@
   <section class="band" id="neurons" aria-labelledby="neuronsTitle">
     <h2 id="neuronsTitle">Meet your touch neurons</h2>
     <p class="lead">Your fingertip has different kinds of nerve cell, called neurons, and each kind notices something different.</p>
+    <div id="meet">
+      <div>
+        <canvas id="finger3d" tabindex="0" role="slider" aria-label="Robot finger in 3D. Turn it with the left and right arrow keys." aria-valuemin="0" aria-valuemax="360"></canvas>
+        <p class="note" id="finger3dNote">Drag to turn it. Each light follows its 8 model neurons live, and gets brighter when more of them fire. <a href="./touchcode-finger.glb" download>Download the 3D model</a></p>
+      </div>
+      <dl>
+        <div class="PC"><dt><strong>PC</strong> Pacinian</dt><dd>Feels fast vibration, best at about 200 to 300 shakes a second. It ignores steady pressing. In real skin it sits deep down and senses shaking from a wide area. Think of a phone buzzing in your hand.</dd></div>
+        <div class="RA"><dt><strong>RA</strong> Rapidly adapting</dt><dd>Feels change: a touch starting or ending, a flutter of about 50 shakes a second, or something slipping. When nothing changes, it goes quiet. Think of a glass sliding in your grip.</dd></div>
+        <div class="SA1"><dt><strong>SA1</strong> Slowly adapting, type 1</dt><dd>Feels steady pressure, and keeps firing for as long as you press. It is good at edges, shapes and roughness. Think of finding the edge of a key as you type.</dd></div>
+      </dl>
+    </div>
+    <h3>What each one responds to</h3>
     <div id="cards"></div>
     <p id="cardNote" aria-live="polite">Showing all three types. Pick a card to see one alone.</p>
     <canvas id="cardRaster" role="img" aria-label="Live spikes from the finger you can drag, for the chosen neuron types."></canvas>
-    <p class="note">Each curve shows how strongly our model neuron responds to a vibration, from slow (left) to fast (right). Hz means times per second.</p>
+    <p class="note">Each curve shows how strongly our model neuron responds to a vibration, from slow (left) to fast (right). Hz means times per second. Real fingertips also have a fourth kind, which feels the skin stretch. We left it out.</p>
   </section>
 
   <section class="band" id="game" aria-labelledby="gameTitle">
@@ -226,6 +238,7 @@
       <li><a href="./ability_hand_recorder.py" download>Ability Hand recorder</a> The Python program, experimental</li>
       <li><a href="./touchcode-ai.json" download>Trained AI</a> The network and how to feed it</li>
       <li><a href="./results.json" download>Experiment results</a> Every score on this page</li>
+      <li><a href="./touchcode-finger.glb" download>Robot finger</a> The 3D model, for any 3D viewer</li>
       <li><a href="./sample-spikes.csv" download>Sample spikes</a> Simulated spikes for all eight textures</li>
       <li><a href="./sample-touch.csv" download>Sample recording</a> One simulated second on denim</li>
     </ul>
@@ -277,6 +290,7 @@
       <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3800989">Weber et al., PNAS 2013</a>: touch spike patterns stretch and shrink in time with scanning speed, and that could be undone.</li>
       <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3752122">Mackevicius et al., J Neurosci 2012</a>: the exact timing of touch spikes carries information about vibration.</li>
       <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4798967/">Oddo et al., eLife 2016</a>: an artificial fingertip, a model neuron and nerve pulses let people tell surfaces apart.</li>
+      <li><a href="https://openstax.org/books/biology-2e/pages/36-2-somatosensation">OpenStax, Biology 2e, section 36.2</a> and <a href="https://en.wikipedia.org/wiki/Mechanoreceptor">Wikipedia, Mechanoreceptor</a>: what each kind of touch neuron feels and where it sits in the skin.</li>
       <li><a href="https://doi.org/10.1126/scirobotics.aax2352">George et al., Science Robotics 2019</a>: nature-like touch feedback helped one bionic hand user identify objects faster.</li>
     </ul>
     <h3>Credits</h3>
