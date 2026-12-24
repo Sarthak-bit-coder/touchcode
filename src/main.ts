@@ -1,6 +1,6 @@
 import './style.css';
 import { click, isOn, setSound } from './audio.ts';
-import { $, begin, calm, drawBlock, drawFinger, drawRaster, makeRide } from './canvas.ts';
+import { $, begin, calm, drawBlock, drawFinger, drawRaster, makeRide, sag } from './canvas.ts';
 import { feelSurface, isFeeling, quiet, setFeeling } from './feel.ts';
 import { BUMP, edge, paint, sink } from './material.ts';
 import model from './model.json';
@@ -102,14 +102,14 @@ function drawStage(real: number) {
   if (before && fade < 1) g.drawImage(before, 0, 0, w, h);
   g.globalAlpha = fade;
   dent += (sink(kind, force) - dent) * (calm.matches ? 1 : 1 - Math.exp(-real / 0.1));
-  drawBlock(g, block.canvas, 0, w, h, at * scale, dent);
+  const x = at * scale, front = (px: number) => edge(texture, top, px / scale), pose = ride(front, x, velocity, real);
+  drawBlock(g, block.canvas, 0, w, h, x, dent, pose.lean);
   g.globalAlpha = 1;
 
-  const x = at * scale, { y: rest, lean } = ride((px) => edge(texture, top, px / scale), x, real);
-  let y = rest + dent + force * 5; // pressing harder squashes the rubber
+  let press = force * 6; // pressing harder squashes the rubber
   // While feeling, the finger also shakes with the skin, drawn at the size of the bumps.
-  if (isFeeling() && !calm.matches && Math.abs(velocity) > 3) y -= (skin.at(-1)?.s ?? 0) * BUMP * 0.3;
-  drawFinger(g, x, y, trains, time, lean);
+  if (isFeeling() && !calm.matches && Math.abs(velocity) > 3) press -= (skin.at(-1)?.s ?? 0) * BUMP * 0.3;
+  drawFinger(g, x, (px) => front(px) + sag(px - x, dent, pose.lean), { ...pose, y: pose.y + dent }, press, trains, time);
 }
 
 // ---- AI guess ----

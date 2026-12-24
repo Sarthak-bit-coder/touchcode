@@ -238,6 +238,29 @@ test('the finger rides up and down on bumps and stays level on paper', async ({ 
   expect(await ride('paper')).toBeLessThan(6);
 });
 
+test('the finger leans the way it travels and swings over when it turns', async ({ page }) => {
+  await page.goto('/#tile-200-100');
+  await page.locator('#stage').scrollIntoViewIfNeeded();
+  const [least, most] = await page.locator('#stage').evaluate(async (c: HTMLCanvasElement) => {
+    /** Middle of the yellow pixels in a part of the picture, in px. */
+    const middle = (from: number, to: number) => {
+      const d = c.getContext('2d')!.getImageData(0, Math.round(from * c.height), c.width, Math.round((to - from) * c.height)).data;
+      let sum = 0, n = 0;
+      for (let i = 0; i < d.length; i += 4) if (d[i] > 200 && d[i + 1] > 150 && d[i + 2] < 60) { sum += (i / 4) % c.width; n++; }
+      return sum / n;
+    };
+    const leans: number[] = [];
+    for (const end = performance.now() + 4000; performance.now() < end;) {
+      await new Promise(requestAnimationFrame);
+      const lean = middle(0, 0.3) - middle(0.5, 1); // the hand's band against the rubber tip
+      if (Number.isFinite(lean)) leans.push(lean);
+    }
+    return [Math.min(...leans), Math.max(...leans)];
+  });
+  expect(least).toBeLessThan(-5);
+  expect(most).toBeGreaterThan(5);
+});
+
 test('the 3D finger turns by dragging and by arrow keys', async ({ page }) => {
   await page.goto('/');
   const finger = page.locator('#finger3d'), turned = async () => Number(await finger.getAttribute('aria-valuenow'));

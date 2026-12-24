@@ -1,4 +1,4 @@
-import { $, begin, calm, drawBlock, drawFinger, drawRaster, makeRide, onResize, percent } from '../canvas.ts';
+import { $, begin, calm, drawBlock, drawFinger, drawRaster, makeRide, onResize, percent, sag } from '../canvas.ts';
 import { edge, paint, sink } from '../material.ts';
 import model from '../model.json';
 import { predict } from '../nn/network.ts';
@@ -35,10 +35,10 @@ export function initHome() {
     if (block?.of !== now || block.width !== w) {
       block = { canvas: paint(now.kind, now.texture, w + TRAIN_SPEED * WINDOW * scale, h, scale, top, 56, left), of: now, width: w };
     }
-    const dent = sink(now.kind, 1);
-    drawBlock(g, block.canvas, -TRAIN_SPEED * t * scale, w + TRAIN_SPEED * WINDOW * scale, h, w / 2, dent);
-    const { y, lean } = ride((px) => edge(now.texture, top, TRAIN_SPEED * t + (px - w / 2) / scale), w / 2, real);
-    drawFinger(g, w / 2, y + dent + 5, now.trains, t, lean);
+    const dent = sink(now.kind, 1), front = (px: number) => edge(now.texture, top, TRAIN_SPEED * t + (px - w / 2) / scale);
+    const pose = ride(front, w / 2, time < WINDOW ? TRAIN_SPEED : 0, real);
+    drawBlock(g, block.canvas, -TRAIN_SPEED * t * scale, w + TRAIN_SPEED * WINDOW * scale, h, w / 2, dent, pose.lean);
+    drawFinger(g, w / 2, (px) => front(px) + sag(px - w / 2, dent, pose.lean), { ...pose, y: pose.y + dent }, 6, now.trains, t);
     drawRaster(spikes, now.trains.map((train) => ({ ...train, t: train.t.filter((s) => s <= t) })), WINDOW);
     const done = time >= WINDOW;
     $('homeAnswer').textContent = done ? TEXTURES[now.guess].name : 'Reading';
