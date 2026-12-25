@@ -1,4 +1,4 @@
-# Twelve questions a judge might ask
+# Thirteen questions a judge might ask
 
 1. **What does it do?** A simulated finger slides over a simulated surface, model neurons turn the shaking into spikes, and an AI names the surface from the spikes. (`src/main.ts`)
 2. **Is the data real?** No. The surfaces and neurons are formulas, not measurements. Names like corduroy and brick say what each formula imitates. The results are real outputs of that simulation. (`src/sim/textures.ts`)
@@ -12,3 +12,4 @@
 10. **What is new compared with Oddo 2016?** They sent spikes from an artificial fingertip to an amputee's nerve, always sliding at 10 mm/s. We ask what happens to the code when the speed changes. We did not stimulate any nerves. (`src/sections/nerve.ts`)
 11. **Why are there two AIs?** The experiment's AI practiced at one speed, so we could test it on speeds it had never met. The page's AI practiced on 12,000 touches at many speeds, so it works better but cannot answer that question. (`src/train.ts`)
 12. **Does it work with a real bionic hand?** Not yet known. Our recorder reads touch from a PSYONIC Ability Hand, but we only tested it with a fake hand in software. The AI has learned from simulated touch only. (`public/ability_hand_recorder.py`)
+13. **Why does counting spikes drop to exactly 12.5% at every other force?** That AI only ever felt one force. Its inputs are rescaled by how much each count varied in training, and SA1 counts hardly varied there. So a lighter or harder press looks extreme, and inputs are cut off at 5 times the normal spread. The AI then gives nearly every surface the same answer: always knit when the press is lighter, mostly mosaic tile when it is harder. One answer for 8 surfaces is right 1 time in 8, which is 12.5%. Training on several forces might fix this, but we have not tested that for counting. (`src/nn/network.ts`)
