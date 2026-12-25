@@ -48,7 +48,7 @@ I hope this helps people who use a robotic arm. The vibrations in the arm's sign
 - Video: https://youtu.be/DaQj7A5ALIw
 - Pictures: `docs/screenshots/`
 
-**Built with:** TypeScript, Vite, Vitest, Playwright, axe-core, build123d, three.js (for the finger picture only), Fontsource (Familjen Grotesk, Atkinson Hyperlegible Next), Claude Code.
+**Built with:** TypeScript, Vite, Vitest, Playwright, axe-core, build123d, three.js (for the finger picture only), Fontsource (Familjen Grotesk, Atkinson Hyperlegible Next), FFmpeg and Kokoro (for the video), the PSYONIC Ability Hand library (for the recorder), Claude Code.
 
 **How AI tools were used:** I came up with the idea and sent it to Claude Code as a brief. Claude Code wrote the code, the tests and the drafts of the text, and I watched over it as it built the app. I chose the everyday materials and the robot fingertip, and I asked for a way to feel the vibration, support for the PSYONIC Ability Hand, and more training for the AI. I checked the data, and I sent work back when the page looked messy and when the finger's movement did not look real. The video is narrated by an AI voice (Kokoro).
 
