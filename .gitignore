@@ -4,3 +4,6 @@ dist
 .impeccable
 test-results
 playwright-report
+
+.vercel
+.env*

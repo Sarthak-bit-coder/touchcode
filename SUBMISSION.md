@@ -43,7 +43,7 @@ If the result holds with real sensors, a bionic or robot hand could recognize a 
 
 ## Supporting Materials
 
-- Live site: [BRIJ: link once it is public]
+- Live site: https://touchcode-nine.vercel.app
 - Code: [BRIJ: link once it is public]
 - Video: [BRIJ: link]
 - Pictures: `docs/screenshots/`

@@ -105,8 +105,8 @@ test('drawing a surface gives an answer and a reason', async ({ page }) => {
   await expect(page.locator('#feels')).toContainText('paper');
 });
 
-test('with reduced motion nothing moves until asked', async ({ browser }) => {
-  const page = await browser.newPage({ reducedMotion: 'reduce', viewport: sizes.laptop, baseURL: 'http://localhost:4273' });
+test('with reduced motion nothing moves until asked', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ reducedMotion: 'reduce', viewport: sizes.laptop, baseURL });
   await page.goto('/');
   await expect(page.locator('#finding')).toContainText('%');
   await page.waitForTimeout(300);

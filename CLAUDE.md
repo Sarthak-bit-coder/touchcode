@@ -39,6 +39,6 @@ Node runs the TypeScript directly, so imports end in `.ts` and there are no enum
 - Read in full: Oddo 2016. Abstract only: Weber 2013, Mackevicius 2012, George 2019. Check any detail from those three against the full text before putting it on the site.
 
 ## Milestones
-Done: all sections built, with a home page first.
-Left: public deploy (needs the user's explicit yes), the `[BRIJ: ...]` parts of `SUBMISSION.md`, the video.
+Done: all sections built, with a home page first. Live at https://touchcode-nine.vercel.app: Vercel rebuilds it on every push to `main`, so test before pushing.
+Left: making the code public (needs the user's explicit yes), the `[BRIJ: ...]` parts of `SUBMISSION.md`, the video.
 Cut in this order if short of time: draw a texture, run it yourself, hear the neurons, game.

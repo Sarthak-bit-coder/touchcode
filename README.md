@@ -2,6 +2,8 @@
 
 A simulated bionic fingertip turns texture into nerve-style spikes, and a small neural network learns to read them. The question: does that code still work when the hand moves at a different speed?
 
+**Try it: https://touchcode-nine.vercel.app**
+
 ## Run it
 
 ```
