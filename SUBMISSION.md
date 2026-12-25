@@ -45,7 +45,7 @@ I hope this helps people who use a robotic arm. The vibrations in the arm's sign
 
 - Live site: https://touchcode-nine.vercel.app
 - Code: https://github.com/Sarthak-bit-coder/touchcode
-- Video: [BRIJ: link]
+- Video: https://youtu.be/DaQj7A5ALIw
 - Pictures: `docs/screenshots/`
 
 **Built with:** TypeScript, Vite, Vitest, Playwright, axe-core, build123d, three.js (for the finger picture only), Fontsource (Familjen Grotesk, Atkinson Hyperlegible Next), Claude Code.

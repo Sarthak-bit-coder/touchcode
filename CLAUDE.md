@@ -42,5 +42,6 @@ Node runs the TypeScript directly, so imports end in `.ts` and there are no enum
 ## Milestones
 Done: all sections built, with a home page first. Live at https://touchcode-nine.vercel.app: Vercel rebuilds it on every push to `main`, so test before pushing.
 The code is public at https://github.com/Sarthak-bit-coder/touchcode.
-Left: the video and its link in `SUBMISSION.md`.
+The demo video is on YouTube, unlisted: https://youtu.be/DaQj7A5ALIw
+Left: submit on Devpost.
 Cut in this order if short of time: draw a texture, run it yourself, hear the neurons, game.
