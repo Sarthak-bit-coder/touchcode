@@ -8,7 +8,7 @@ TouchCode: can an AI read touch when the finger changes speed?
 
 ## Project Description
 
-**Inspiration.** [BRIJ: why touch or bionic hands matter to you, in two or three sentences.]
+**Inspiration.** I am building another project with robotic hands, and I wanted to see if this idea works: can a hand tell what it is touching from vibrations alone?
 
 **Question.** Nerves send touch as short signals called spikes. Should an AI read how many spikes arrive, or when they arrive? And does correcting the timing for finger speed keep recognition working at speeds the AI never trained on?
 
@@ -39,7 +39,7 @@ The same kind of spikes could one day drive nerve stimulation. TouchCode only il
 
 If the result holds with real sensors, a bionic or robot hand could recognize a surface without having to move at one fixed speed. The next steps are real sensor data, then careful lab studies with people.
 
-[BRIJ: who you hope this helps, and what you would do next.]
+I hope this helps people who use a robotic arm. The vibrations in the arm's signal could let them tell what they are feeling. If I had another month, I would try building a real version and see if it works the way the simulation says.
 
 ## Supporting Materials
 
@@ -50,6 +50,6 @@ If the result holds with real sensors, a bionic or robot hand could recognize a 
 
 **Built with:** TypeScript, Vite, Vitest, Playwright, axe-core, build123d, three.js (for the finger picture only), Fontsource (Familjen Grotesk, Atkinson Hyperlegible Next), Claude Code.
 
-**How AI tools were used:** Claude Code wrote the code, tests and first drafts of the text from a brief written by the entrant. [BRIJ: check this is accurate, and add what you decided, checked or changed yourself.]
+**How AI tools were used:** I came up with the idea and sent it to Claude Code as a brief. Claude Code wrote the code, the tests and the drafts of the text, and I watched over it as it built the app. I chose the everyday materials and the robot fingertip, and I asked for a way to feel the vibration, support for the PSYONIC Ability Hand, and more training for the AI. I checked the data, and I sent work back when the page looked messy and when the finger's movement did not look real.
 
 **Sources:** Weber et al., PNAS 2013; Mackevicius et al., J Neurosci 2012; Oddo et al., eLife 2016; George et al., Science Robotics 2019. Links are in the README. Oddo was read in full; the other three were read as abstracts.

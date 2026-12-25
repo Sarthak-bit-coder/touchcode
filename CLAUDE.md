@@ -7,7 +7,7 @@ NeuroAI Hackathon entry. Due December 27, 2026, 8:45 PM Pacific.
 - `npm test`: unit tests
 - `npm run experiment`: rewrites `public/results.json` and `src/model-one-speed.json`, then runs `train` (minutes)
 - `npm run train`: trains the page's AI on many speeds. Writes `src/model.json`, the `moreTraining` part of `public/results.json`, and the download files in `public/`
-- `npm run test:browser`: Playwright and axe tests in Edge
+- `npm run test:browser`: Playwright and axe tests in Edge and Chrome
 - `npm run screenshots`: remakes `docs/screenshots/` (build first)
 - `npm run build`: type-check, then build to `dist/`
 
@@ -40,5 +40,5 @@ Node runs the TypeScript directly, so imports end in `.ts` and there are no enum
 
 ## Milestones
 Done: all sections built, with a home page first. Live at https://touchcode-nine.vercel.app: Vercel rebuilds it on every push to `main`, so test before pushing.
-Left: making the code public (needs the user's explicit yes), the `[BRIJ: ...]` parts of `SUBMISSION.md`, the video.
+Left: making the code public (needs the user's explicit yes), the code and video links in `SUBMISSION.md`, the video.
 Cut in this order if short of time: draw a texture, run it yourself, hear the neurons, game.
