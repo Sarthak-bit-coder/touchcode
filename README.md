@@ -4,6 +4,10 @@ A simulated bionic fingertip turns texture into nerve-style spikes, and a small 
 
 **Try it: https://touchcode-nine.vercel.app**
 
+**Watch the 88-second video: https://youtu.be/DaQj7A5ALIw**
+
+[![The TouchCode robot fingertip](docs/screenshots/0-thumbnail.png)](https://youtu.be/DaQj7A5ALIw)
+
 ## Run it
 
 ```
@@ -11,7 +15,7 @@ npm install
 npm run dev
 ```
 
-`npm test` runs the unit tests. `npm run experiment` repeats the experiment, then trains the AI used on the page, and gives the same numbers every time. It takes a few minutes. `npm run train` repeats only the second part. `npm run test:browser` checks the page in Microsoft Edge, and `npm run screenshots` remakes the pictures in `docs/screenshots/` after a build.
+`npm test` runs the unit tests. `npm run experiment` repeats the experiment, then trains the AI used on the page, and gives the same numbers every time. It takes a few minutes. `npm run train` repeats only the second part. `npm run test:browser` checks the page in Microsoft Edge and Chrome, and `npm run screenshots` remakes the pictures in `docs/screenshots/` after a build.
 
 ## Results
 
@@ -59,6 +63,8 @@ These speeds and forces are inside the range the second AI practiced on, so this
 
 The "Use it with a real sensor" section of the page reads a CSV file with the columns `time_s` and `force`. It needs at least 0.6 seconds and 100 readings a second. Bumps are scaled to a standard height because sensor units differ, so do not expect paper, the only nearly smooth texture, as an answer.
 
+`public/ability_hand_recorder.py` makes such a file from a [PSYONIC Ability Hand](https://github.com/psyonicinc/ability-hand-api), using PSYONIC's MIT-licensed library. It sends only read-only requests, never a movement command. It was tested against a fake hand in software, **never on a real one**, and must not be used on a hand someone is wearing. The steps are at the top of the file.
+
 ## Feel it
 
 **Feel it** turns the surface under the finger into a hum: the real vibration, played at 6 times its pitch so small speakers can manage it. In browsers that let web pages vibrate a phone (Chrome on Android), the phone also buzzes once for each bump, in step with the slowed-down picture. A phone motor is only on or off, so this is a simple stand-in for real vibration. The buzzing has not been tried on a real phone.
@@ -67,7 +73,9 @@ The "Use it with a real sensor" section of the page reads a CSV file with the co
 
 The robot fingertip is modeled in `cad/fingertip.py` with build123d. That program also writes `public/touchcode-finger.glb`, the 3D model that visitors can turn and download, and `cad/render.mjs` makes the flat picture `src/finger.webp`. The page draws the 3D model with its own WebGL code (`src/sections/finger3d.ts`). It is our own design, not a copy of a real hand. The materials are painted from the same formulas the neurons feel (`src/material.ts`). Only the front edge is what the finger feels. The colors and everything behind the edge are decoration. The finger rides up and down on that edge. It also leans the way it travels, bends at its joint and squashes its rubber tip, and corduroy, denim, knit and paper sink under it. All of that is only drawn: the neurons do not feel it.
 
-`public/ability_hand_recorder.py` makes such a file from a [PSYONIC Ability Hand](https://github.com/psyonicinc/ability-hand-api), using PSYONIC's MIT-licensed library. It sends only read-only requests, never a movement command. It was tested against a fake hand in software, **never on a real one**, and must not be used on a hand someone is wearing. The steps are at the top of the file.
+## The video
+
+`npm run video` films the real site and makes the demo video. The narrator is an AI voice, Kokoro, that runs on your own computer. Setup steps and licenses are in [video/README.md](video/README.md).
 
 ## Limits
 
@@ -86,3 +94,5 @@ One neuron setting changed during development: the SA1 filter was widened to mak
 Ideas and prior work: [Weber et al., PNAS 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC3800989), [Mackevicius et al., J Neurosci 2012](https://pmc.ncbi.nlm.nih.gov/articles/PMC3752122), [Oddo et al., eLife 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4798967/), [George et al., Science Robotics 2019](https://doi.org/10.1126/scirobotics.aax2352).
 
 Built with Claude Code, Vite, TypeScript, Vitest, Playwright and axe-core. The finger was made with build123d and three.js, which the page itself does not load. Fonts: Familjen Grotesk and Atkinson Hyperlegible Next, through Fontsource. The simulation, neural network and charts use no outside libraries.
+
+MIT license. See [LICENSE](LICENSE).

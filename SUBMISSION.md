@@ -1,6 +1,6 @@
 # TouchCode: Devpost draft
 
-Every result below comes from `public/results.json`. Only the video link is left to fill in.
+Every result below comes from `public/results.json`.
 
 ## Project Title
 
