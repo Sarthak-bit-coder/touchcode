@@ -4,7 +4,7 @@ Every result below comes from `public/results.json`.
 
 ## Project Title
 
-TouchCode: can an AI read touch when the finger changes speed?
+TouchCode: can a bionic hand know what it is touching?
 
 ## Project Description
 
