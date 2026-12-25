@@ -21,7 +21,7 @@ import { press, WINDOW, type Train } from './sim/scan.ts';
 import { height, makeTexture, TEXTURES, type Texture } from './sim/textures.ts';
 
 const SLOW = 8; // the page runs this many times slower than real touch
-const MAX_SPEED = 200; // mm/s
+const MIN_SPEED = 30, MAX_SPEED = 200; // mm/s, the speeds this AI practiced on (src/train.ts)
 const TURN = 0.012; // simulated seconds to change direction, about 0.1 s on screen
 const FADE = 0.35; // seconds for one surface to become the next
 const stage = $<HTMLCanvasElement>('stage'), raster = $<HTMLCanvasElement>('raster'), cardRaster = $<HTMLCanvasElement>('cardRaster'), model3d = $<HTMLCanvasElement>('finger3d');
@@ -32,7 +32,10 @@ const forceInput = $<HTMLInputElement>('force'), speedInput = $<HTMLInputElement
 const rng = makeRng(7);
 const finger = makeFinger();
 const trains: Train[] = finger.map(() => ({ t: [], x: [] }));
-const skin: { t: number; s: number }[] = [];
+// What the AI gets: the same spikes, without those from a finger that is still or slower than the AI practiced on.
+// A still finger puts every spike in one place, which looks like a perfect rhythm at every spacing.
+const judged: Train[] = finger.map(() => ({ t: [], x: [] }));
+const skin: { t: number; s: number; mm: number }[] = []; // mm: how far the finger moved in this step, 0 when too slow to judge
 let kind = 0, force = 1, steadySpeed = 80;
 let texture: Texture;
 let block: { canvas: HTMLCanvasElement; of: Texture; size: string } | undefined; // the painted surface
@@ -68,20 +71,20 @@ function advance(steps: number, sound = true) {
     at += Math.max(-most, Math.min(most, (target - at) * (1 - Math.exp(-seconds * 80))));
     velocity = (at - from) / seconds;
   }
+  const fast = Math.abs(velocity) >= 0.9 * MIN_SPEED; // a little slack, because a hand is never perfectly steady
   for (let i = 1; i <= steps; i++) {
     time += DT;
     travel += Math.abs(at - from) / steps;
     const s = press(force, height(texture, from + ((at - from) * i) / steps), rng());
-    skin.push({ t: time, s: s - force });
+    skin.push({ t: time, s: s - force, mm: fast ? Math.abs(at - from) / steps : 0 });
     finger.forEach((n, j) => {
       if (!step(n, s, rng)) return;
-      trains[j].t.push(time);
-      trains[j].x.push(travel);
+      for (const train of fast ? [trains[j], judged[j]] : [trains[j]]) { train.t.push(time); train.x.push(travel); }
       if (sound) click(j, (i / steps) * seconds * SLOW);
     });
   }
   const old = time - WINDOW;
-  for (const train of trains) {
+  for (const train of [...trains, ...judged]) {
     const drop = train.t.findIndex((t) => t > old);
     const n = drop < 0 ? train.t.length : drop;
     train.t.splice(0, n); train.x.splice(0, n);
@@ -117,12 +120,13 @@ function showGuess() {
   $('state').textContent = Math.abs(velocity) < 3 ? 'Still' : `${Math.round(Math.abs(velocity))} mm/s`;
   stage.setAttribute('aria-valuemax', String(span()));
   stage.setAttribute('aria-valuenow', at.toFixed(0));
-  const oldest = Math.min(...trains.map((t) => t.x[0] ?? travel));
-  if (travel - oldest < 8) { // too little surface felt to judge
-    $('verdict').textContent = 'Keep the finger moving to get a new guess.';
+  // It practiced on half a second of steady sliding, so it needs enough surface, and not all of it in one quick flick.
+  const good = skin.filter((p) => p.mm);
+  if (good.length < skin.length / 4 || good.reduce((sum, p) => sum + p.mm, 0) < 0.8 * MIN_SPEED * WINDOW) {
+    $('verdict').textContent = `No new guess yet. Keep sliding, at ${MIN_SPEED} mm/s or faster.`;
     return;
   }
-  const probs = predict(model, features(trains, 'corrected'));
+  const probs = predict(model, features(judged, 'corrected'));
   const top = probs.map((p, i) => ({ p, i })).sort((a, b) => b.p - a.p).slice(0, 3);
   top.forEach(({ p, i }, row) => { // the rows stay put, so the bars can glide to their new length
     const [name, percent, bar] = $('guess').children[row].children as unknown as HTMLElement[];
@@ -137,7 +141,7 @@ function showGuess() {
 // ---- Controls ----
 /** Feel half a second of the new surface at once, so spikes and guess never mix two textures. */
 function feel() {
-  for (const train of trains) { train.t.length = 0; train.x.length = 0; }
+  for (const train of [...trains, ...judged]) { train.t.length = 0; train.x.length = 0; }
   const now = { steady, at, heading, target, velocity };
   steady = true;
   velocity = heading * steadySpeed;
@@ -174,7 +178,7 @@ function load() {
   const [, id, v, f] = location.hash.match(/^#([a-z-]+)-(\d+)-(\d+)$/) ?? [];
   const found = TEXTURES.findIndex((t) => t.id === id);
   if (found < 0) return;
-  steadySpeed = Math.max(20, Math.min(MAX_SPEED, +v));
+  steadySpeed = Math.max(MIN_SPEED, Math.min(MAX_SPEED, +v));
   force = Math.max(0.5, Math.min(1.5, +f / 100));
   setTexture(found);
   sync();

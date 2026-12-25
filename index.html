@@ -73,7 +73,7 @@
 
   <form id="controls">
     <button type="button" id="feel" aria-pressed="false" aria-describedby="feelNote">Feel it</button>
-    <label>Speed <output id="speedOut"></output><input id="speed" type="range" min="20" max="200" step="5"></label>
+    <label>Speed <output id="speedOut"></output><input id="speed" type="range" min="30" max="200" step="5"></label>
     <label>Force <output id="forceOut"></output><input id="force" type="range" min="0.5" max="1.5" step="0.05"></label>
     <button type="button" id="steady" aria-pressed="false">Steady scan</button>
     <button type="button" id="sound" aria-pressed="false">Hear the neurons</button>
@@ -95,7 +95,7 @@
       <h2 id="guessTitle">AI guess</h2>
       <ol id="guess"><li><span></span><span></span><i></i></li><li><span></span><span></span><i></i></li><li><span></span><span></span><i></i></li></ol>
       <p id="verdict"></p>
-      <p class="note">The AI practiced at speeds from 30 to 200 mm/s and forces from 0.5 to 1.5. It corrects spike timing for finger speed. Very slow touches are harder, because the finger feels less of the surface.</p>
+      <p class="note">The AI practiced at speeds from 30 to 200 mm/s and forces from 0.5 to 1.5. It corrects spike timing for finger speed. When the finger stops or goes slower than that, the AI does not guess, because it never practiced that.</p>
     </section>
   </div>
 
@@ -281,6 +281,7 @@
       <li>The textures and neurons are simplified models, not recordings from real materials or people. A name like brick says what the formula imitates.</li>
       <li>Recordings are scaled to a standard bump height, because sensor units differ. That hides how rough a surface is, so do not expect paper, our only nearly smooth texture, as an answer.</li>
       <li>The correction assumes the finger's speed is known exactly.</li>
+      <li>The AI practiced on steady sliding. Stopping and starting can still make it confident and wrong.</li>
       <li>All 24 neurons feel the same point, so the model has no picture of the surface across the skin.</li>
       <li>Our SA1 neurons change rhythm on coarse textures but do not fire more, which real ones may do.</li>
       <li>In the experiment, the AI trained at one speed and one force, which makes spike counts look especially weak.</li>

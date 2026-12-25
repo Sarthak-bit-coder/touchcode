@@ -28,12 +28,26 @@ test('dragging the finger over a new texture updates the guess', async ({ page }
   await page.getByRole('radio', { name: 'Brick' }).check({ force: true }); // the picture covers the round button
   await page.locator('#stage').scrollIntoViewIfNeeded();
   await page.waitForTimeout(600); // smooth scrolling
-  const box = (await page.locator('#stage').boundingBox())!;
-  await page.mouse.move(box.x + 200, box.y + 100);
+  const box = (await page.locator('#stage').boundingBox())!, mm = box.width / 28, verdict = page.locator('#verdict');
+  /** Slide back and forth between 4 and 24 mm at `speed` mm/s. The page runs 8 times slower than real touch. */
+  const slide = async (speed: number, seconds: number) => {
+    for (let start = Date.now(), t = 0; t < seconds; t = (Date.now() - start) / 1000) {
+      const along = ((t * speed) / 8) % 40;
+      await page.mouse.move(box.x + (4 + Math.min(along, 40 - along)) * mm, box.y + 100);
+    }
+  };
+  await page.mouse.move(box.x + 4 * mm, box.y + 100);
   await page.mouse.down();
-  for (let i = 0; i < 40; i++) await page.mouse.move(box.x + 200 + i * 18, box.y + 100, { steps: 2 });
+  await slide(100, 6); // longer than the 4 seconds the AI looks back
   await expect(page.locator('#steady')).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.locator('#guess li').first()).toContainText('Brick');
+  await expect(verdict).toHaveText('Right. The finger is on brick.');
+  // Slower than it practiced, then still: it must say so and not change its mind.
+  await slide(8, 5);
+  await expect(verdict).toContainText('No new guess yet');
+  const answer = await page.locator('#guess').textContent();
+  await page.waitForTimeout(1500);
+  await expect(verdict).toContainText('No new guess yet');
+  expect(await page.locator('#guess').textContent()).toBe(answer);
   await page.mouse.up();
 });
 

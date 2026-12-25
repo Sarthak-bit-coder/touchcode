@@ -73,6 +73,7 @@ The robot fingertip is modeled in `cad/fingertip.py` with build123d. That progra
 
 - Textures and neurons are simplified models. The material names say what each one imitates. Nothing here was measured on real materials or people.
 - The correction assumes the finger's speed is known exactly.
+- The live demo gives the AI only spikes from when the finger moves at speeds the AI practiced on, and makes no new guess after too little of that. A still finger puts every spike in one place, which used to give confident wrong answers. Uneven hand movement can still fool it sometimes.
 - All neurons feel one point on the surface, so the model has no spatial pattern across the skin.
 - Model SA1 neurons do not fire more for coarse textures, as real ones are reported to. Only their rhythm changes.
 - The AI has learned from simulated touch only. It has not been checked on any real sensor.
