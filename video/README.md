@@ -9,14 +9,17 @@ Every shot of the site is a real recording of the built site doing what it reall
 1. Install [Node 24](https://nodejs.org) and Google Chrome.
 2. `npm install`
 3. `winget install Gyan.FFmpeg`
+4. `npm install --prefix video` gets the AI voice. It is kept apart from the site, which uses none of it. The first run also downloads its 326 MB model
+
+The narrator is an AI voice, Kokoro (`af_heart`), made on this computer. The script is not sent online.
 
 ## Use your own voice
 
-1. Open `video/out/voiceover-script.txt`. It has the 22 lines.
+1. Open `video/out/voiceover-script.txt`. It has the 23 lines.
 2. Record them in one go in a quiet room, for example with Windows Sound Recorder. **Stay quiet for 2 full seconds after each line.**
 3. `npm run video:voice -- path\to\my.wav` (m4a works too)
 
-It cleans the sound, finds your lines, and puts each one at its time. If it does not hear 22 lines, it uses your recording exactly as it is and tells you. Your voice replaces the Windows voice in the same file. `npm run video:voice` with no file brings the Windows voice back.
+It cleans the sound, finds your lines, and puts each one at its time. If it does not hear 23 lines, it uses your recording exactly as it is and tells you. Your voice replaces the AI voice in the same file. `npm run video:voice` with no file brings the AI voice back.
 
 ## The files
 
@@ -39,6 +42,6 @@ It cleans the sound, finds your lines, and puts each one at its time. If it does
 | [Playwright](https://playwright.dev) | Apache 2.0 |
 | [Vite](https://vite.dev) | MIT |
 | Atkinson Hyperlegible Next and Familjen Grotesk fonts | SIL Open Font License 1.1 |
-| Microsoft Zira, the scratch voice | Comes with Windows |
+| [Kokoro 82M](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) voice and [kokoro-js](https://www.npmjs.com/package/kokoro-js) | Apache 2.0 |
 
 There is no music. The only other sound is the hum the page makes when **Feel it** is on.

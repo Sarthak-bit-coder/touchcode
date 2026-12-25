@@ -1,7 +1,8 @@
 // Joins the clips, captions and voice into video/out/touchcode-demo.mp4.
-//   node video/assemble.mjs              uses the free Windows voice
+//   node video/assemble.mjs              uses the free Kokoro AI voice
 //   node video/assemble.mjs my-voice.wav uses your recording
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 import { fade, ffmpeg, LENGTH, lines, run, scenes, seconds, talking } from './tools.mjs';
 
@@ -11,10 +12,15 @@ mkdirSync(WORK, { recursive: true });
 // 1. The voice: one file per line.
 const clock = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
 writeFileSync(`${OUT}/voiceover-script.txt`, `Read each line, then stay quiet for 2 full seconds before the next one.\nIf you make a mistake, start the recording again.\n\n${lines.map((l, i) => `${String(i + 1).padStart(2)}.  ${clock(l.at)}  ${l.say}`).join('\n')}\n`);
-writeFileSync(`${WORK}/lines.json`, JSON.stringify(lines.map((l) => l.say)));
-run('powershell', ['-NoProfile', '-Command', `Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; $s.SelectVoice('Microsoft Zira Desktop'); $i = 0; foreach ($t in (Get-Content -Raw -Encoding UTF8 '${WORK}/lines.json' | ConvertFrom-Json)) { $s.SetOutputToWaveFile((Join-Path (Get-Location) "${WORK}/scratch-$i.wav")); $s.Speak($t); $i++ }; $s.Dispose()`]);
+// Each line keeps its own file, so only new or changed lines are spoken again.
+const spokenFile = (say) => `${WORK}/kokoro-${createHash('sha1').update(say).digest('hex').slice(0, 12)}.wav`;
+const unsaid = lines.filter((l) => !existsSync(spokenFile(l.say)));
+if (unsaid.length) {
+  const { KokoroTTS } = await import('kokoro-js'), voice = await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', { dtype: 'fp32', device: 'cpu' });
+  for (const { say } of unsaid) await (await voice.generate(say.replaceAll('TouchCode', 'Touch Code'), { voice: 'af_heart' })).save(spokenFile(say));
+}
 const tidy = 'silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse';
-let voices = lines.map((_, i) => { ffmpeg('-i', `${WORK}/scratch-${i}.wav`, '-af', tidy, '-ar', 48000, '-ac', 1, `${WORK}/line-${i}.wav`); return { file: `${WORK}/line-${i}.wav`, at: lines[i].at }; });
+let voices = lines.map((l, i) => { ffmpeg('-i', spokenFile(l.say), '-af', tidy, '-ar', 48000, '-ac', 1, `${WORK}/line-${i}.wav`); return { file: `${WORK}/line-${i}.wav`, at: lines[i].at }; });
 if (mine) {
   ffmpeg('-i', mine, '-af', 'highpass=f=80,afftdn=nr=10:nf=-40,loudnorm=I=-16:TP=-2', '-ar', 48000, '-ac', 1, `${WORK}/mine.wav`);
   const parts = talking(`${WORK}/mine.wav`);
