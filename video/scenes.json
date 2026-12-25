@@ -1,0 +1,36 @@
+{
+  "fade": 0.3,
+  "scenes": [
+    { "id": "opening", "start": 0, "end": 4, "lines": [
+      { "at": 0.4, "say": "Can a bionic hand know what it is touching?", "onCard": true }] },
+    { "id": "home", "start": 4, "end": 14, "lines": [
+      { "at": 4.3, "say": "This is TouchCode, a simulated fingertip." },
+      { "at": 7, "say": "The finger slides, model neurons fire signals called spikes, and an AI names the surface from the spikes alone." }] },
+    { "id": "touch", "start": 14, "end": 26, "lines": [
+      { "at": 14.4, "say": "Pick a material, like this brick." },
+      { "at": 17.4, "say": "Slide across it, and hear the vibration." },
+      { "at": 21.4, "say": "From the spikes alone, the AI says: brick." }] },
+    { "id": "neurons", "start": 26, "end": 35, "lines": [
+      { "at": 26.4, "say": "Its three lights are three kinds of touch neuron." },
+      { "at": 29.8, "say": "They feel fast shaking, change, and steady pressure." }] },
+    { "id": "speed", "start": 35, "end": 52, "lines": [
+      { "at": 35.4, "say": "Here is the problem." },
+      { "at": 37.4, "say": "Move faster, and the same surface makes a different rhythm." },
+      { "at": 42.6, "say": "So we measure the rhythm per millimeter, instead of per second." },
+      { "at": 47.6, "say": "And the two line up. Same surface, same answer." }] },
+    { "id": "results", "start": 52, "end": 65, "lines": [
+      { "at": 51.4, "say": "At a speed it never trained on, the corrected AI got 75 percent right." },
+      { "at": 56.6, "say": "Counting spikes got 54." },
+      { "at": 60, "say": "It is not a full fix. Even faster, it falls to 65." }] },
+    { "id": "play", "start": 65, "end": 72, "lines": [
+      { "at": 65.3, "say": "You can try to beat it." },
+      { "at": 68.2, "say": "Reading spikes is harder than it looks." }] },
+    { "id": "nerve", "start": 72, "end": 82, "label": "A simulation. Not tested on people.", "lines": [
+      { "at": 72.1, "say": "One day, spikes like these could guide pulses to a nerve." },
+      { "at": 76, "say": "But this is a simulation, and was not tested on people." },
+      { "at": 79.5, "say": "The next step is real sensor data." }] },
+    { "id": "closing", "start": 82, "end": 88, "lines": [
+      { "at": 82.4, "say": "TouchCode. Touch, turned into code.", "onCard": true },
+      { "at": 85.4, "say": "The site and the code are free to try." }] }
+  ]
+}

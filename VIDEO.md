@@ -1,22 +1,15 @@
-# 90-second demo video
+# The 88-second demo video
 
-Film https://touchcode-nine.vercel.app on a laptop. Names in **bold** are what to click: menu links at the top, or buttons on the page. About 140 spoken words, so there is time to breathe.
+`npm run video` makes it from real footage of the site. See [video/README.md](video/README.md), which also explains how to add your own voice. The words and times come from `video/scenes.json`.
 
-| Time | Click | Say |
+| Time | On screen | Said |
 |---|---|---|
-| 0:00 | Stay on Home while the three pictures play | "Can a bionic hand know what it is touching? This is TouchCode, a simulated fingertip." |
-| 0:10 | Point at the three pictures, left to right | "The finger slides, model neurons fire signals called spikes, and an AI names the surface from the spikes alone." |
-| 0:22 | **Touch**, then **Brick**, then **Feel it**. Drag the finger from side to side without stopping | "Pick a material, slide across it, and hear the vibration." |
-| 0:34 | **Neurons**, then drag the 3D finger to turn it | "Its three lights are three kinds of touch neuron. They feel fast shaking, change, and steady pressure." |
-| 0:43 | **Speed**. Point at the two peaks | "Here is the problem. Move faster, and the same surface makes a different rhythm." |
-| 0:51 | **Correct for speed**, then wait for the peaks to meet | "So we measure the rhythm per millimeter instead of per second, and the two line up." |
-| 1:00 | **Results**. Point at 120 on the speed chart | "At a speed it never trained on, the corrected AI got 75 percent right. Counting spikes got 54." |
-| 1:12 | **Play**, then pick one answer | "You can try to beat it." |
-| 1:19 | **To the nerve** | "This is a simulation and was not tested on people. The next step is real sensor data." |
-| 1:27 | **Home** | "TouchCode. Touch, turned into code." |
-
-Before filming:
-
-- Click through once so every section has loaded.
-- In **Touch**, cross the picture in 5 seconds or less. If the finger stops or goes slower than 30 mm/s, the page says "No new guess yet".
-- Turn the computer's sound on. **Feel it** plays a hum there. The buzz works only on Android phones.
+| 0:00 | Title card: the 3D finger turning | "Can a bionic hand know what it is touching?" |
+| 0:04 | **Home**: the three pictures playing | "This is TouchCode, a simulated fingertip. The finger slides, model neurons fire signals called spikes, and an AI names the surface from the spikes alone." |
+| 0:14 | **Touch**, **Brick**, **Feel it**, then dragging the finger | "Pick a material, like this brick. Slide across it, and hear the vibration. From the spikes alone, the AI says: brick." |
+| 0:26 | **Neurons**: turning the 3D finger | "Its three lights are three kinds of touch neuron. They feel fast shaking, change, and steady pressure." |
+| 0:35 | **Speed**, then **Correct for speed** | "Here is the problem. Move faster, and the same surface makes a different rhythm. So we measure the rhythm per millimeter, instead of per second. And the two line up. Same surface, same answer." |
+| 0:52 | **Results**: zoom toward 120 mm/s, with rings on two points | "At a speed it never trained on, the corrected AI got 75 percent right. Counting spikes got 54. It is not a full fix. Even faster, it falls to 65." |
+| 1:05 | **Play**: picking an answer | "You can try to beat it. Reading spikes is harder than it looks." |
+| 1:12 | **To the nerve**, with "A simulation. Not tested on people." | "One day, spikes like these could guide pulses to a nerve. But this is a simulation, and was not tested on people. The next step is real sensor data." |
+| 1:22 | Closing card with the site address | "TouchCode. Touch, turned into code. The site and the code are free to try." |

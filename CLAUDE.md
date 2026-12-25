@@ -9,6 +9,7 @@ NeuroAI Hackathon entry. Due December 27, 2026, 8:45 PM Pacific.
 - `npm run train`: trains the page's AI on many speeds. Writes `src/model.json`, the `moreTraining` part of `public/results.json`, and the download files in `public/`
 - `npm run test:browser`: Playwright and axe tests in Edge and Chrome
 - `npm run screenshots`: remakes `docs/screenshots/` (build first)
+- `npm run video`: films the built site and makes `video/out/touchcode-demo.mp4` (minutes, needs FFmpeg). `npm run video:voice -- my.wav` swaps in a recorded voice. See `video/README.md`
 - `npm run build`: type-check, then build to `dist/`
 
 ## Layout

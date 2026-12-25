@@ -10,6 +10,8 @@
     "test": "vitest run",
     "test:browser": "playwright test",
     "screenshots": "node scripts/screenshots.ts",
+    "video": "npm run build && node video/record.mjs && node video/assemble.mjs && node video/check.mjs",
+    "video:voice": "node video/assemble.mjs",
     "train": "node src/train.ts",
     "experiment": "node src/experiment.ts && node src/train.ts"
   },
