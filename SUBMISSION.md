@@ -1,6 +1,6 @@
 # TouchCode: Devpost draft
 
-Every result below comes from `public/results.json`. Replace each `[BRIJ: ...]` with your own words.
+Every result below comes from `public/results.json`. Only the video link is left to fill in.
 
 ## Project Title
 
@@ -44,7 +44,7 @@ I hope this helps people who use a robotic arm. The vibrations in the arm's sign
 ## Supporting Materials
 
 - Live site: https://touchcode-nine.vercel.app
-- Code: [BRIJ: link once it is public]
+- Code: https://github.com/Sarthak-bit-coder/touchcode
 - Video: [BRIJ: link]
 - Pictures: `docs/screenshots/`
 
